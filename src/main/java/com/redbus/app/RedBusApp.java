@@ -11,13 +11,15 @@ public class RedBusApp extends BookingService {
         initializeData();
     }
     private static void initializeData() {
-        Seat s[] = new Seat[30];
-        int seatCount = 0;
-        for (int i = 0; i < 30; i++) {
-            s[i] = new Seat(++seatCount, "Normal"); 
-        }
-        
-        Bus newBus = new NormalBus("123", "Magan", "a", "b", 10, 30, 30, 30, 300, s, new Date());
+        Bus newBus = new BusBuilder()
+                .number("123")
+                .driver("Magan")
+                .type(BusType.NORMAL)
+                .route("a", "b")
+                .departure(new Date(), 10, 30)
+                .seats(30, "Normal")
+                .distanceKm(300)
+                .build();
         busArray[busCount] = newBus;
         busCount++;
         

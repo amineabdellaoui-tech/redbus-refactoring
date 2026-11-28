@@ -139,27 +139,15 @@ public class Admin extends BookingService{
         if(sc.hasNextInt()) {
             km = sc.nextInt();
         }
-        Seat s[]=new Seat[totalSeats];
-        int seatCount=0;
-        for (int i=0;i<totalSeats;i++) {
-            s[i]=new Seat(++seatCount, "None");
-        }
-        Bus newBus;
-        switch (busTypechoice) {
-            case 'A':
-                newBus = new AcBus(busId, driverName, source, destination, hour, min, seatCount, totalSeats, km, s, storedDate);
-                break;
-            case 'B':
-                newBus = new AcSleeper(busId, driverName, source, destination, hour, min, seatCount, totalSeats, km, s, storedDate);
-                break;
-            case 'C':
-                newBus = new ExpressBus(busId, driverName, source, destination, hour, min, seatCount, totalSeats, km, s, storedDate);
-                break;
-            default:
-                newBus = new NormalBus(busId, driverName, source, destination, hour, min, seatCount, totalSeats, km, s, storedDate);
-                break;
-        }
-        // new NormalBus(busId, driverName, busType, source, destination, departureTime, ticketPrice, totalSeats);
+        Bus newBus = new BusBuilder()
+                .number(busId)
+                .driver(driverName)
+                .type(BusType.fromMenuCode(busTypechoice))
+                .route(source, destination)
+                .departure(storedDate, hour, min)
+                .seats(totalSeats, "None")
+                .distanceKm(km)
+                .build();
         busArray[busCount] = newBus;
         busCount++;
 

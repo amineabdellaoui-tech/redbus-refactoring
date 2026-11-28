@@ -1,10 +1,30 @@
 package com.redbus.model;
 
 public enum BusType {
-    AC('A', "AC", 3),
-    AC_SLEEPER('B', "Ac Sleeper", 4.5),
-    EXPRESS('C', "Express", 2),
-    NORMAL('D', "Normal", 1.5);
+    AC('A', "AC", 3) {
+        @Override
+        Bus create(BusBuilder builder) {
+            return new AcBus(builder);
+        }
+    },
+    AC_SLEEPER('B', "Ac Sleeper", 4.5) {
+        @Override
+        Bus create(BusBuilder builder) {
+            return new AcSleeper(builder);
+        }
+    },
+    EXPRESS('C', "Express", 2) {
+        @Override
+        Bus create(BusBuilder builder) {
+            return new ExpressBus(builder);
+        }
+    },
+    NORMAL('D', "Normal", 1.5) {
+        @Override
+        Bus create(BusBuilder builder) {
+            return new NormalBus(builder);
+        }
+    };
 
     private final char menuCode;
     private final String label;
@@ -15,6 +35,9 @@ public enum BusType {
         this.label = label;
         this.defaultRatePerKm = defaultRatePerKm;
     }
+
+    // factory method
+    abstract Bus create(BusBuilder builder);
 
     // unknown letter -> Normal (old behaviour)
     public static BusType fromMenuCode(char code) {

@@ -19,22 +19,22 @@ public abstract class Bus {
     private int availableSeats;
     private int km;
 
-    protected Bus(BusType type, String busNo, String driverName, String source, String destination,
-                  int departureTimeHour, int departureTimeMin, int availableSeats, int totalSeats, int km,
-                  Seat[] seats, Date departureDate) {
+    protected Bus(BusType type, BusBuilder builder) {
         this.type = type;
-        this.busNo = busNo;
-        this.driverName = driverName;
-        this.source = source;
-        this.destination = destination;
-        this.departureTimeHour = departureTimeHour;
-        this.departureTimeMin = departureTimeMin;
-        this.availableSeats = availableSeats;
-        this.totalSeats = totalSeats;
-        this.km = km;
-        this.seats = seats;
-        this.departureDate = departureDate;
-        this.farePolicy = new PerKmFare(type.getDefaultRatePerKm());
+        this.busNo = builder.getBusNo();
+        this.driverName = builder.getDriverName();
+        this.source = builder.getSource();
+        this.destination = builder.getDestination();
+        this.departureDate = builder.getDepartureDate();
+        this.departureTimeHour = builder.getDepartureHour();
+        this.departureTimeMin = builder.getDepartureMin();
+        this.totalSeats = builder.getTotalSeats();
+        this.availableSeats = totalSeats;
+        this.seats = builder.createSeats();
+        this.km = builder.getKm();
+        this.farePolicy = builder.getFarePolicy() != null
+                ? builder.getFarePolicy()
+                : new PerKmFare(type.getDefaultRatePerKm());
     }
 
     public final double calculateFare(int numberOfSeats) {
