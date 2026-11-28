@@ -1,15 +1,27 @@
 package com.redbus.service;
 
+import com.redbus.exception.BusException;
 import com.redbus.model.*;
+import com.redbus.repository.BusRepository;
+import com.redbus.repository.UserRepository;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Scanner;
 
-public class Admin extends BookingService{
+public class Admin {
      private static final String adminUserName="admin";
      private static final String adminPass="admin";
-     final static Scanner sc = new Scanner(System.in);
+     private final Scanner sc;
+     private final BusRepository buses;
+     private final UserRepository users;
+
+    public Admin(Scanner sc, BusRepository buses, UserRepository users) {
+        this.sc = sc;
+        this.buses = buses;
+        this.users = users;
+    }
+
     public boolean verifyCredentials(String userName, String passWord) {
         if (userName.equals(adminUserName)) {
             if (passWord.equals(adminPass)) {
@@ -72,9 +84,8 @@ public class Admin extends BookingService{
         } while (true);
     }
     public void addNewBusRoute() {
-        // Check if the fixed-size array is full (busCount is 0 or 1 for a size 2 array)
-        if (BookingService.busCount >= busArray.length) {
-            System.out.println("Bus list is full (Maximum " + busArray.length + " buses allowed as per system constraint). Cannot add new busArray[i].");
+        if (buses.isFull()) {
+            System.out.println("Bus list is full (Maximum " + buses.capacity() + " buses allowed as per system constraint). Cannot add new busArray[i].");
             return;
         }
 
@@ -148,30 +159,31 @@ public class Admin extends BookingService{
                 .seats(totalSeats, "None")
                 .distanceKm(km)
                 .build();
-        busArray[busCount] = newBus;
-        busCount++;
+        try {
+            buses.add(newBus);
+        } catch (BusException e) {
+            System.out.println(e.getMessage());
+            return;
+        }
 
         System.out.println("\nSUCCESS: New Bus Route Added!");
         
     }
     public void viewAllBuses() {
-        System.out.println("\n--- View All Buses (Total: " + busCount + ") ---");
-        if (busCount == 0) {
+        System.out.println("\n--- View All Buses (Total: " + buses.count() + ") ---");
+        if (buses.count() == 0) {
             System.out.println("No buses have been added yet.");
             return;
         }
         
-        // Iterate through the array up to busCount
-        for (int i = 0; i < busCount; i++) {
-            if (busArray[i]!=null) {
-                busArray[i].adminViewAllBus();
-            }
+        for (Bus bus : buses.findAll()) {
+            bus.adminViewAllBus();
         }
     }
     public void viewAllBookings(){
-            System.out.println("\n--- View All Bookings (Total Bus: " + busCount + ") ---");
-            for (int i = 0; i < userCount; i++) {
-                    for (Ticket ticket : userArray[i].tickets) {
+            System.out.println("\n--- View All Bookings (Total Bus: " + buses.count() + ") ---");
+            for (User user : users.findAll()) {
+                    for (Ticket ticket : user.getTickets()) {
                         if(ticket!=null){
                             ticket.getSummary();
                         }
@@ -180,16 +192,14 @@ public class Admin extends BookingService{
     }
     public void updateBus() throws BusException{
         viewAllBuses();
-        if (busCount>0) {
+        if (buses.count()>0) {
             System.out.println("Enter Bus id You want to update");
         String busNo=sc.next();
-        for (int i = 0; i < busArray.length; i++) {
-            // busArray[i].show();
-            // System.out.println(busArray[i]);
-            if (busArray[i]!=null && busArray[i].getBusNo().equals(busNo)) {
+        for (Bus bus : buses.findAll()) {
+            if (bus.getBusNo().equals(busNo)) {
                 System.out.println("Are you sure you want to update this below bus? Y/N");
                 Character choice = sc.next().charAt(0);
-                busArray[i].show();
+                bus.show();
         
                 if (choice == 'Y' || choice == 'y') {
                     sc.nextLine(); // Clear leftover newline
@@ -235,8 +245,8 @@ public class Admin extends BookingService{
                     int km = sc.nextInt();
         
                     // Update bus
-                    busArray[i].updateSchedule(driverName, source, destination, storedDate, hour, min, km);
-                    busArray[i].resetAvailableSeats();
+                    bus.updateSchedule(driverName, source, destination, storedDate, hour, min, km);
+                    bus.resetAvailableSeats();
                     System.out.println("Bus successfully updated");
                 }else{
                     break;
@@ -248,21 +258,18 @@ public class Admin extends BookingService{
     }
     public void deleteBus() throws BusException{
         viewAllBuses();
-        if(busCount>0){
+        if(buses.count()>0){
             System.out.println("Enter Bus id You want to delete");
         String busNo=sc.next();
-        for (int i = 0; i < busArray.length; i++) {
-            // busArray[i].show();
-            // System.out.println(busArray[i]);
-            if (busArray[i]!=null && busArray[i].getBusNo().equals(busNo)) {
+        for (Bus bus : buses.findAll()) {
+            if (bus.getBusNo().equals(busNo)) {
                 System.out.println("Are you sure you want to delete this below bus? Y/N");
                 Character choice = sc.next().charAt(0);
-                busArray[i].show();
+                bus.show();
         
                 if (choice == 'Y' || choice == 'y') {
                     sc.nextLine(); // Clear leftover newline
-                    busArray[i]=null;
-                    busCount--;
+                    buses.remove(busNo);
                     System.out.println("Bus Successfully Deleted");
                 }else{
                     break;

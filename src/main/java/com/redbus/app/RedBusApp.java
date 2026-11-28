@@ -1,49 +1,54 @@
 package com.redbus.app;
 
-import com.redbus.model.*;
+import com.redbus.exception.BusException;
+import com.redbus.model.BusBuilder;
+import com.redbus.model.BusType;
+import com.redbus.model.User;
+import com.redbus.repository.BusRepository;
+import com.redbus.repository.InMemoryBusRepository;
+import com.redbus.repository.InMemoryUserRepository;
+import com.redbus.repository.UserRepository;
 import com.redbus.service.Admin;
+import com.redbus.service.AuthService;
 import com.redbus.service.BookingService;
+import com.redbus.ui.UserAuthConsole;
 import java.util.Date;
 import java.util.Scanner;
-public class RedBusApp extends BookingService {
-    private static final Scanner sc = new Scanner(System.in);
-    static {
-        initializeData();
+
+public class RedBusApp {
+
+    // same limits as the old arrays
+    private static final int MAX_BUSES = 2;
+    private static final int MAX_USERS = 2;
+
+    private final Scanner sc;
+    private final Admin admin;
+    private final UserAuthConsole userConsole;
+
+    public RedBusApp(Scanner sc, Admin admin, UserAuthConsole userConsole) {
+        this.sc = sc;
+        this.admin = admin;
+        this.userConsole = userConsole;
     }
-    private static void initializeData() {
-        Bus newBus = new BusBuilder()
-                .number("123")
-                .driver("Magan")
-                .type(BusType.NORMAL)
-                .route("a", "b")
-                .departure(new Date(), 10, 30)
-                .seats(30, "Normal")
-                .distanceKm(300)
-                .build();
-        busArray[busCount] = newBus;
-        busCount++;
-        
-        User user = new User("a", "a", "a", "a@example.com", 1);
-        userArray[userCount++] = user;
-    }
+
     public void startApplication() {
         while (true) {
             displayMainMenu();
-            
+
             if (!sc.hasNextInt()) {
                 System.out.println("Invalid input. Please enter a number.");
-                sc.next(); 
+                sc.next();
                 continue;
             }
             int userChoice = sc.nextInt();
-            sc.nextLine(); 
+            sc.nextLine();
 
             switch (userChoice) {
                 case 1:
                     handleAdminLogin();
                     break;
                 case 2:
-                    handleUserMenu();
+                    userConsole.run();
                     break;
                 case 3:
                     System.out.println("Exiting...");
@@ -71,7 +76,6 @@ public class RedBusApp extends BookingService {
         System.out.print("Enter Password: ");
         String password = sc.nextLine();
 
-        Admin admin = new Admin();
         if (admin.verifyCredentials(userName, password)) {
             admin.showMenu();
         } else {
@@ -79,14 +83,30 @@ public class RedBusApp extends BookingService {
         }
     }
 
-    private void handleUserMenu() {
-        
-        BookingService system = new BookingService();
-        system.handleUser();
+    static void loadSampleData(BusRepository buses, UserRepository users) throws BusException {
+        buses.add(new BusBuilder()
+                .number("123")
+                .driver("Magan")
+                .type(BusType.NORMAL)
+                .route("a", "b")
+                .departure(new Date(), 10, 30)
+                .seats(30, "Normal")
+                .distanceKm(300)
+                .build());
+        users.add(new User("a", "a", "a", "a@example.com", 1));
     }
 
-    public static void main(String[] args) {
-        RedBusApp application = new RedBusApp();
-        application.startApplication();
+    public static void main(String[] args) throws BusException {
+        Scanner sc = new Scanner(System.in);
+        BusRepository buses = new InMemoryBusRepository(MAX_BUSES);
+        UserRepository users = new InMemoryUserRepository(MAX_USERS);
+        loadSampleData(buses, users);
+
+        AuthService auth = new AuthService(users);
+        BookingService booking = new BookingService(buses);
+        Admin admin = new Admin(sc, buses, users);
+        UserAuthConsole userConsole = new UserAuthConsole(sc, auth, booking);
+
+        new RedBusApp(sc, admin, userConsole).startApplication();
     }
 }

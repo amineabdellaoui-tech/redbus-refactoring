@@ -1,6 +1,7 @@
 package com.redbus.service;
 
 import com.redbus.model.*;
+import com.redbus.repository.BusRepository;
 import com.redbus.payment.UpiPay;
 import com.redbus.payment.UserUpiPay;
 import com.redbus.payment.UserUpiPayResponse;
@@ -15,8 +16,7 @@ import java.util.Scanner;
 public class BookingService {
     // Moved to private static or local scope where possible for better encapsulation.
     // Kept public static only where absolutely necessary based on original code structure.
-    public static String userName, password, UserId, Email, destination, source;
-    public static long phoneNum; // Consider making this private/local if possible later
+    public static String destination, source;
     public int availableBuses; // Still public as it's used to communicate search results
     
     public static final Scanner sc = new Scanner(System.in);
@@ -26,19 +26,20 @@ public class BookingService {
     private static final long TWO_HOURS_IN_MILLIS = 2 * MILLIS_PER_HOUR;
     private static final long FOUR_HOURS_IN_MILLIS = 4 * MILLIS_PER_HOUR;
 
-    // FIX: Make busArray static and initialize it once. (Already done in original)
-    public static Bus busArray[] = new Bus[2];
-    public static int busCount = 0;
-    public static int userCount = 0;
     static int searchBusCount = 0;
-
-    public static User userArray[] = new User[2];
 
     Bus searchedBus[] = new Bus[2];
     User currentUser;
+    private final BusRepository busRepository;
 
-    public BookingService() {
+    public BookingService(BusRepository busRepository) {
+        this.busRepository = busRepository;
         this.searchedBus = new Bus[2];
+    }
+
+    public void openSession(User user) {
+        currentUser = user;
+        showMenu();
     }
     
     // --- Validation Methods (Cleaner, private) ---
@@ -49,137 +50,6 @@ public class BookingService {
             return false;
         }
         return true;
-    }
-
-    private boolean validateEmail(String email) {
-        if (!email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$")) {
-            System.out.println(" ERROR: Invalid Email format.");
-            return false;
-        }
-        return true;
-    }
-
-    private boolean validatePhone(String phoneStr) {
-        if (!phoneStr.matches("\\d{10}")) {
-            System.out.println(" ERROR: Phone number must be exactly 10 digits.");
-            return false;
-        }
-        return true;
-    }
-    
-    // --- User Authentication Methods ---
-
-    public void userLogin() {
-        System.out.println("Enter UserName: ");
-        // sc.nextLine(); // Consume potential newline
-        userName = sc.nextLine();
-        System.out.print("Enter Password: ");
-        password = sc.nextLine();
-        
-        // Input validation for Login
-        if (!validateNotEmpty(userName, "UserName") || !validateNotEmpty(password, "Password")) {
-            System.out.println("Login aborted due to empty fields.");
-            return;
-        }
-
-        for (int i = 0; i < userCount; i++) {
-            User user = userArray[i];
-            if (user.checkCredentials(userName, password)) {
-                System.out.println("You Are Logged In Successfully!");
-                currentUser = user;
-                user.showUser();
-                showMenu();
-                return;
-            }
-        }
-        System.out.println("Invalid Credentials.");
-        System.out.println("Try Again Later ...");
-        return;
-    }
-
-    public void userRegister() {
-        if (userCount >= userArray.length) {
-            System.out.println("User registration limit reached (Max " + userArray.length + " users).");
-            return;
-        }
-        
-        // Input sequence preserved
-        System.out.print("Enter UserName: ");
-        sc.nextLine(); 
-        userName = sc.nextLine();
-        
-        System.out.print("Enter Password: ");
-        password = sc.next();
-        
-        System.out.print("Enter UserId: ");
-        UserId = sc.next();
-        
-        System.out.print("Enter Email: ");
-        Email = sc.next();
-        
-        System.out.print("Enter Phone (10 digits): ");
-        String phoneStr = sc.next();
-        sc.nextLine(); // Consume remaining newline
-        
-
-        // Validation sequence preserved
-        if (!validateNotEmpty(userName, "UserName") || 
-            !validateNotEmpty(password, "Password") ||
-            !validateNotEmpty(UserId, "UserId") ||
-            !validateEmail(Email) ||
-            !validatePhone(phoneStr)) {
-            return; 
-        }
-        
-       
-        try {
-             phoneNum = Long.parseLong(phoneStr);
-        } catch (NumberFormatException e) {
-             System.out.println("ERROR: Phone number conversion failed. Try again.");
-             return; 
-        }
-
-        User user = new User(userName, password, UserId, Email, phoneNum);
-        userArray[userCount++] = user;
-        System.out.println("Register Successfully!");
-        return;
-    }
-
-    // --- User Handler ---
-    
-    private int getUserAuthChoice() {
-        while (true) {
-            System.out.println("\n--- User Auth Menu ---");
-            System.out.println("1. User Login");
-            System.out.println("2. User Registration");
-            System.out.println("3. Exit");
-            System.out.print("Enter your choice: ");
-
-            if (!sc.hasNextInt()) {
-                System.out.println("Invalid input. Please enter a number.");
-                sc.next(); 
-                continue;
-            }
-            int choice = sc.nextInt();
-            sc.nextLine(); 
-            return choice;
-        }
-    }
-    
-    public void handleUser() {
-        while (true) {
-            int userChoice = getUserAuthChoice();
-
-            if (userChoice == 1) {
-                userLogin();
-            } else if (userChoice == 2) {
-                userRegister();
-            } else if (userChoice == 3) {
-                return;
-            } else {
-                System.out.println("Invalid choice.");
-            }
-        }
     }
 
     // --- Bus Search Methods ---
@@ -201,13 +71,7 @@ public class BookingService {
 
         System.out.println("\n--- Searching for: " + source + " to " + destination + " on " + dateToMatch + " ---");
         
-        for (int i = 0; i < busCount; i++) {
-            Bus currentBus = busArray[i];
-            
-            if (currentBus == null) {
-                System.out.println("(Error: Bus slot at index " + i + " is empty. Skipping.)");
-                continue;
-            }
+        for (Bus currentBus : busRepository.findAll()) {
 
             // Check Source, Destination, and Date
             if (currentBus.getSource().toLowerCase().equals(source.toLowerCase()) &&
@@ -644,8 +508,8 @@ public class BookingService {
         boolean ticketFoundAndCanceled = false;
         
         // Find and process cancellation
-        for (int i = 0; i < currentUser.tickets.length; i++) {
-            Ticket t = currentUser.tickets[i];
+        for (int i = 0; i < currentUser.getTickets().length; i++) {
+            Ticket t = currentUser.getTickets()[i];
             
             if(t != null && t.getTicketId() == cancelTicketId) {
                 System.out.println("Found Ticket ID: " + t.getTicketId());
@@ -664,7 +528,7 @@ public class BookingService {
                     }
                     
                     // Remove ticket from user's array
-                    currentUser.tickets[i] = null;
+                    currentUser.getTickets()[i] = null;
                     currentUser.setTicketCount(currentUser.getTicketCount() - 1);
                     
                     System.out.println("Successfully Canceled Your Ticket!");
