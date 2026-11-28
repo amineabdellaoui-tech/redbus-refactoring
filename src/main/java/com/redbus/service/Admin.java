@@ -89,7 +89,6 @@ public class Admin extends BookingService{
 
         System.out.print("Enter Bus Type (e.g.,A-AC Bus, B-Ac Sleeper, C-Express, D-Normal): ");
         Character busTypechoice = sc.next().charAt(0);
-        String busType;
         
         System.out.print("Enter Source City: ");
         sc.nextLine();
@@ -148,24 +147,16 @@ public class Admin extends BookingService{
         Bus newBus;
         switch (busTypechoice) {
             case 'A':
-                busType="Ac Bus";
-                newBus = new AcBus(busId, driverName, busType, source, destination, hour, min, seatCount, totalSeats, km, s, storedDate);
+                newBus = new AcBus(busId, driverName, source, destination, hour, min, seatCount, totalSeats, km, s, storedDate);
                 break;
             case 'B':
-                busType="Ac Sleeper";
-                newBus = new AcSleeper(busId, driverName, busType, source, destination,  hour, min, seatCount, totalSeats, km, s,storedDate);
+                newBus = new AcSleeper(busId, driverName, source, destination, hour, min, seatCount, totalSeats, km, s, storedDate);
                 break;
-            case 'C':                
-                busType="Express";
-                newBus = new ExpressBus(busId, driverName, busType, source, destination,  hour, min, seatCount, totalSeats, km, s,storedDate);
-                break;
-            case 'D':
-                busType="Normal";
-                newBus = new NormalBus(busId, driverName, busType, source, destination,  hour, min, seatCount, totalSeats, km, s,storedDate);
+            case 'C':
+                newBus = new ExpressBus(busId, driverName, source, destination, hour, min, seatCount, totalSeats, km, s, storedDate);
                 break;
             default:
-                busType="Normal";
-                newBus = new NormalBus(busId, driverName, busType, source, destination,  hour, min, seatCount, totalSeats, km, s,storedDate);
+                newBus = new NormalBus(busId, driverName, source, destination, hour, min, seatCount, totalSeats, km, s, storedDate);
                 break;
         }
         // new NormalBus(busId, driverName, busType, source, destination, departureTime, ticketPrice, totalSeats);
@@ -256,14 +247,8 @@ public class Admin extends BookingService{
                     int km = sc.nextInt();
         
                     // Update bus
-                    busArray[i].setDriverName(driverName);
-                    busArray[i].setSource(source);
-                    busArray[i].setDestination(destination);
-                    busArray[i].setDepartureDate(storedDate);
-                    busArray[i].setDepartureTimeHour(hour);
-                    busArray[i].setDepartureTimeMin(min);
-                    busArray[i].setKm(km);
-                    busArray[i].setAvailbleSeats(busArray[i].totalSeats);
+                    busArray[i].updateSchedule(driverName, source, destination, storedDate, hour, min, km);
+                    busArray[i].resetAvailableSeats();
                     System.out.println("Bus successfully updated");
                 }else{
                     break;

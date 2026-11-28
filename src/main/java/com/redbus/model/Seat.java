@@ -1,20 +1,28 @@
 package com.redbus.model;
+
 public class Seat {
-    public int seatNo;
-    protected String seatType;
-    public boolean isBooked = false;
-    public Seat(int seatNo, String seatType){
-        this.seatNo=seatNo;
-        this.seatType=seatType;
+    private final int seatNo;
+    private final String seatType;
+    private boolean booked;
+
+    public Seat(int seatNo, String seatType) {
+        this.seatNo = seatNo;
+        this.seatType = seatType;
     }
-    int getSeatNumber() {
+
+    public int getSeatNumber() {
         return seatNo;
     }
 
-    String getSeatType() {
+    public String getSeatType() {
         return seatType;
     }
-    public void setBooked(boolean isBooked) {
-        this.isBooked = isBooked;
+
+    public boolean isBooked() {
+        return booked;
+    }
+
+    public void setBooked(boolean booked) {
+        this.booked = booked;
     }
 }

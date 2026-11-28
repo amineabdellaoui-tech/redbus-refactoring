@@ -17,7 +17,7 @@ public class RedBusApp extends BookingService {
             s[i] = new Seat(++seatCount, "Normal"); 
         }
         
-        Bus newBus = new NormalBus("123", "Magan", "Normal", "a", "b", 10, 30, 30, 30, 300, s, new Date());
+        Bus newBus = new NormalBus("123", "Magan", "a", "b", 10, 30, 30, 30, 300, s, new Date());
         busArray[busCount] = newBus;
         busCount++;
         

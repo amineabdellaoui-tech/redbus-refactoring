@@ -213,7 +213,7 @@ public class BookingService {
             if (currentBus.getSource().toLowerCase().equals(source.toLowerCase()) &&
                 currentBus.getDestination().toLowerCase().equals(destination.toLowerCase())) {
 
-                String busDateString = formatter.format(currentBus.departureDate);
+                String busDateString = formatter.format(currentBus.getDepartureDate());
 
                 if (busDateString.equals(dateToMatch)) {
                     if (searchBusCount < searchedBus.length) {
@@ -246,16 +246,16 @@ public class BookingService {
             int seatNo = sc.nextInt();
             
             // Input validation for seat number range
-            if (seatNo < 1 || seatNo > selectedBus.availableSeatsArray.length) {
-                System.out.println("Invalid seat number: " + seatNo + ". Must be between 1 and " + selectedBus.availableSeatsArray.length + ".");
+            if (seatNo < 1 || seatNo > selectedBus.getSeats().length) {
+                System.out.println("Invalid seat number: " + seatNo + ". Must be between 1 and " + selectedBus.getSeats().length + ".");
                 i--; // Decrement i to re-enter this seat
                 continue;
             }
             
             // Check availability
-            if (!selectedBus.availableSeatsArray[seatNo - 1].isBooked) {
-                selectedBus.availableSeatsArray[seatNo - 1].isBooked = true; // Mark as booked immediately
-                selectedSeats[i] = new Seat(seatNo, selectedBus.busType);
+            if (!selectedBus.getSeats()[seatNo - 1].isBooked()) {
+                selectedBus.getSeats()[seatNo - 1].setBooked(true); // Mark as booked immediately
+                selectedSeats[i] = new Seat(seatNo, selectedBus.getBusType());
             } else {
                 System.out.println("Seat " + seatNo + " is already booked. Please select a valid seat number.");
                 i--; // Decrement i to re-enter this seat   
@@ -343,8 +343,8 @@ public class BookingService {
         }
         int numTickets = sc.nextInt();
 
-        if (numTickets < 1 || numTickets > selectedBus.availbleSeats) {
-            System.out.println("Please Enter valid number of tickets (1 to " + selectedBus.availbleSeats + ").");
+        if (numTickets < 1 || numTickets > selectedBus.getAvailableSeats()) {
+            System.out.println("Please Enter valid number of tickets (1 to " + selectedBus.getAvailableSeats() + ").");
             return;
         }
         sc.nextLine(); // Consume newline
@@ -363,7 +363,7 @@ public class BookingService {
             // Important: Unbook the seats that were provisionally booked
             for (Seat seat : selectedSeats) {
                 if (seat != null) {
-                    selectedBus.availableSeatsArray[seat.seatNo - 1].isBooked = false;
+                    selectedBus.getSeats()[seat.getSeatNumber() - 1].setBooked(false);
                 }
             }
             return;
@@ -426,13 +426,13 @@ public class BookingService {
         if (resultTicket.getStatus() == BookingStatus.Confirmed) {
             // The original logic prints details if confirmed, which is retained.
             for (int j = 0; j < numTickets; j++) {
-                System.out.println("Seat No: " + resultTicket.getBus().availableSeatsArray[selectedSeats[j].seatNo-1].seatNo + 
-                                   ", Booked: " + resultTicket.getBus().availableSeatsArray[selectedSeats[j].seatNo-1].isBooked);   
+                System.out.println("Seat No: " + resultTicket.getBus().getSeats()[selectedSeats[j].getSeatNumber()-1].getSeatNumber() + 
+                                   ", Booked: " + resultTicket.getBus().getSeats()[selectedSeats[j].getSeatNumber()-1].isBooked());   
             }
         }
         
         // Update bus seat count and user's ticket list
-        selectedBus.updateSeats(numTickets);
+        selectedBus.reserveSeats(numTickets);
         currentUser.addTicket(resultTicket);
         
     }
@@ -456,8 +456,8 @@ public class BookingService {
     
     public Date createFinalTravelDate(Bus selectedBus, Date storedDate) {
         // 1. Calculate the time offset from midnight in milliseconds
-        long timeOffsetMillis = (selectedBus.departureTimeHour * MILLIS_PER_HOUR) + 
-                                (selectedBus.departureTimeMin * MILLIS_PER_MINUTE);
+        long timeOffsetMillis = (selectedBus.getDepartureTimeHour() * MILLIS_PER_HOUR) + 
+                                (selectedBus.getDepartureTimeMin() * MILLIS_PER_MINUTE);
         
         // 2. Get the base date's milliseconds (which should be midnight)
         // Note: Assumes storedDate is already normalized to midnight (00:00:00) by the Date parser.
@@ -658,8 +658,8 @@ public class BookingService {
                     Seat[] cancelTicketSeats = t.getSeats();
                     for (Seat seat : cancelTicketSeats) {
                         if(seat != null) {
-                            t.getBus().availableSeatsArray[seat.seatNo - 1].isBooked = false;
-                            t.getBus().availbleSeats++;
+                            t.getBus().getSeats()[seat.getSeatNumber() - 1].setBooked(false);
+                            t.getBus().releaseSeats(1);
                         }
                     }
                     
