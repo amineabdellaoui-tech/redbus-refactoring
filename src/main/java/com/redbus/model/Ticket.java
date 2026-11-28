@@ -59,10 +59,21 @@ public class Ticket {
     }
 
     public void showTicket() {
-
+        BookingStatus before = getStatus();
+        confirm();
+        new TicketPrinter().print(this, before);
     }
 
     public void downloadTicket() {
-
+        try {
+            confirm();
+            new TicketExporter().export(this, EXPORT_FILE_NAME);
+            System.out.println("\n\nTicket successfully saved to: " + EXPORT_FILE_NAME);
+            System.out.println("You can find the file in the current application directory.");
+        } catch (IOException e) {
+            System.err.println("\nERROR: Could not write ticket to file " + EXPORT_FILE_NAME + ".");
+            System.err.println("Reason: " + e.getMessage());
+        }
     }
+
 }
