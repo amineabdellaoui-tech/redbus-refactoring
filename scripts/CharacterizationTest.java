@@ -42,7 +42,7 @@ public class CharacterizationTest {
     static String run(String classpath, String mainClass) throws Exception {
         Path workDir = Files.createTempDirectory("redbus-run");
         String javaBin = Paths.get(System.getProperty("java.home"), "bin", "java").toString();
-        ProcessBuilder pb = new ProcessBuilder(javaBin, "-Duser.timezone=UTC", "-cp",
+        ProcessBuilder pb = new ProcessBuilder(javaBin, "-Duser.timezone=UTC", "-Duser.language=en", "-Duser.country=US", "-cp",
                 new File(classpath).getAbsolutePath(), mainClass);
         pb.directory(workDir.toFile());
         Process process = pb.start();
@@ -106,7 +106,7 @@ public class CharacterizationTest {
         String today = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
         StringBuilder sb = new StringBuilder();
         for (String line : text.replace("\r\n", "\n").split("\n", -1)) {
-            if (line.startsWith("Requested : ") || line.equals("Request Accepted")
+            if (line.startsWith("Picked up JAVA_TOOL_OPTIONS") || line.startsWith("Requested : ") || line.equals("Request Accepted")
                     || line.startsWith("UPI payment of Rs.")) {
                 continue;
             }
