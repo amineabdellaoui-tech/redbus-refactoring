@@ -1,7 +1,8 @@
+package com.redbus.model;
 public class Seat {
-    protected int seatNo;
+    public int seatNo;
     protected String seatType;
-    boolean isBooked = false;
+    public boolean isBooked = false;
     public Seat(int seatNo, String seatType){
         this.seatNo=seatNo;
         this.seatType=seatType;

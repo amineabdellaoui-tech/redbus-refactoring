@@ -1,18 +1,19 @@
+package com.redbus.model;
 import java.util.Date;
 
 public abstract class  Bus {
     private final String busNo;
     private String driverName;
-    protected  String busType;
+    public String busType;
     private String source;
     private String destination;
     public int departureTimeHour;
     public int departureTimeMin;
-    protected int availbleSeats;
-    protected final int totalSeats;
+    public int availbleSeats;
+    public final int totalSeats;
     protected int km;
-    Seat[] availableSeatsArray;
-    Date departureDate;
+    public Seat[] availableSeatsArray;
+    public Date departureDate;
 
     public String getDriverName() {
         return driverName;
@@ -32,7 +33,7 @@ public abstract class  Bus {
         this.availableSeatsArray = availableSeatsArray; 
         this.departureDate=departureDate;
     }
-    void updateSeats(int n){
+    public void updateSeats(int n){
         availbleSeats = availbleSeats - n;
     }
    
@@ -69,7 +70,7 @@ public abstract class  Bus {
     public void setDepartureDate(Date departureDate) {
         this.departureDate = departureDate;
     }
-    abstract void adminViewAllBus();
+    public abstract void adminViewAllBus();
     public final void show() {
         System.out.println("Bus No: " + busNo +
                 "\tBus Type: " + busType +

@@ -1,6 +1,7 @@
+package com.redbus.model;
 import java.util.Date;
 
-class NormalBus extends Bus {
+public class NormalBus extends Bus {
     private static double perKmPrice = 1.5;
     static String type="Normal";
     public NormalBus(String busNo, String driverName, String busType, String source, String destination,
@@ -12,14 +13,14 @@ class NormalBus extends Bus {
         
     }
     
-    double calculateFare(int numberOfSeats){
+    public double calculateFare(int numberOfSeats){
         return this.getKm()*perKmPrice*numberOfSeats;
     }
 
     public static double getPerKmPrice() {
         return perKmPrice;
     }
-    void adminViewAllBus(){
+    public void adminViewAllBus(){
         System.out.println("Bus No: " + getBusNo() + " Driver : "+getDriverName() +
                 "\tBus Type: " + busType +
                 "\tSource: " + getSource() +

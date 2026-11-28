@@ -1,3 +1,6 @@
+package com.redbus.service;
+
+import com.redbus.model.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -7,7 +10,7 @@ public class Admin extends BookingService{
      private static final String adminUserName="admin";
      private static final String adminPass="admin";
      final static Scanner sc = new Scanner(System.in);
-    boolean verifyCredentials(String userName, String passWord) {
+    public boolean verifyCredentials(String userName, String passWord) {
         if (userName.equals(adminUserName)) {
             if (passWord.equals(adminPass)) {
                 return true;

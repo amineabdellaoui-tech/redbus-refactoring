@@ -1,11 +1,11 @@
-
+package com.redbus.model;
 public class User {
     private String userName;
     private String passWord;
     private String userId;
     private String email;
     private long phoneNum;
-    protected Ticket[] tickets = new Ticket[2];
+    public Ticket[] tickets = new Ticket[2];
     private int ticketCount = 0; // Counter for tickets array
 
     public User(String userName, String passWord, String userId, String email, long phoneNum) {
@@ -51,7 +51,7 @@ public class User {
         }
     }
 
-    void viewBookings(){
+    public void viewBookings(){
         if (ticketCount == 0) {
             System.out.println("\nNo bookings found.");
             return;

@@ -1,3 +1,9 @@
+package com.redbus.service;
+
+import com.redbus.model.*;
+import com.redbus.payment.UpiPay;
+import com.redbus.payment.UserUpiPay;
+import com.redbus.payment.UserUpiPayResponse;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -21,12 +27,12 @@ public class BookingService {
     private static final long FOUR_HOURS_IN_MILLIS = 4 * MILLIS_PER_HOUR;
 
     // FIX: Make busArray static and initialize it once. (Already done in original)
-    static Bus busArray[] = new Bus[2];
-    static int busCount = 0;
-    static int userCount = 0;
+    public static Bus busArray[] = new Bus[2];
+    public static int busCount = 0;
+    public static int userCount = 0;
     static int searchBusCount = 0;
 
-    static User userArray[] = new User[2];
+    public static User userArray[] = new User[2];
 
     Bus searchedBus[] = new Bus[2];
     User currentUser;

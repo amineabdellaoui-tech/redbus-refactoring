@@ -1,21 +1,14 @@
+package com.redbus.payment;
 import java.time.LocalDateTime;
 
-
-
-interface Payment  {
-    String s = "Pending";
-
-    public void pay();
-}
-
-class UpiPay implements Payment{
+public class UpiPay implements Payment{
     
     protected int paymentId;
     double amount;
     LocalDateTime paymentDate;
     private String upiId;
 
-    UpiPay(double amount, String upiId) {
+    public UpiPay(double amount, String upiId) {
         this.amount=amount;
         this.upiId = upiId;
         this.paymentDate=LocalDateTime.now();

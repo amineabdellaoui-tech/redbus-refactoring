@@ -1,24 +1,23 @@
+package com.redbus.model;
 import java.util.Date;
-
-class AcBus extends Bus {
-    private static double perKmPrice = 3;
-    static String type="AC";
-    
-    public AcBus(String busId, String driverName, String busType, String source, String destination,
+public class AcSleeper extends Bus {
+    private static double perKmPrice = 4.5;
+    static String type="Ac Sleeper";
+    public AcSleeper(String busNo, String driverName, String busType, String source, String destination,
     int departureTimeHour, int departureTimeMin, int availbleSeats, int totalSeats, int km, Seat[] availableSeatsArray,Date departureDate) {
 
-        super(busId, driverName, busType, source, destination, departureTimeHour, departureTimeMin, availbleSeats, totalSeats, km, availableSeatsArray,departureDate);
+        super(busNo, driverName, busType, source, destination, departureTimeHour, departureTimeMin, availbleSeats, totalSeats, km, availableSeatsArray, departureDate);
         this.busType=type;
     }
     
-    double calculateFare(int numberOfSeats){
+    public double calculateFare(int numberOfSeats){
         return this.getKm()*perKmPrice*numberOfSeats;
     }
 
     public static double getPerKmPrice() {
         return perKmPrice;
     }
-    void adminViewAllBus(){
+    public void adminViewAllBus(){
         System.out.println("Bus No: " + getBusNo() + " Driver : "+getDriverName() +
                 "\tBus Type: " + busType +
                 "\tSource: " + getSource() +
@@ -32,6 +31,6 @@ class AcBus extends Bus {
                 "\tTotal Amount Recieved for today's collection: "+this.getKm()*perKmPrice*(totalSeats-availbleSeats));
     }
     public static void setPerKmPrice(int perKmPrice) {
-        AcBus.perKmPrice = perKmPrice;
+        AcSleeper.perKmPrice = perKmPrice;
     }
 }

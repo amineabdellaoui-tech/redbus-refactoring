@@ -1,3 +1,4 @@
+package com.redbus.model;
 public class Passenger {
     protected int age;
     protected String name, gender;
