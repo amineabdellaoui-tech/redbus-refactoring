@@ -2,9 +2,8 @@ package com.redbus.service;
 
 import com.redbus.model.*;
 import com.redbus.repository.BusRepository;
-import com.redbus.payment.UpiPay;
-import com.redbus.payment.UserUpiPay;
-import com.redbus.payment.UserUpiPayResponse;
+import com.redbus.payment.PaymentMethod;
+import com.redbus.payment.UpiPayment;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -250,9 +249,8 @@ public class BookingService {
                     String upiId=sc.next();
                     // Payment payment = new UpiPay(totalFare, upiId);
                     if (upiId.contains("@")) {
-                        UpiPay payment = new UpiPay(totalFare, upiId);
-                        UserUpiPay mp=new UserUpiPay(payment);
-                        UserUpiPayResponse cm=new UserUpiPayResponse(payment);
+                        PaymentMethod payment = new UpiPayment(upiId);
+                        payment.pay(totalFare);
                     }else{
                         System.out.println("Invalid Upi Id");
                     }
