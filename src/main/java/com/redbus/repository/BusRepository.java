@@ -10,7 +10,7 @@ public interface BusRepository {
 
     void add(Bus bus) throws BusException;
 
-    boolean remove(String busNo);
+    boolean remove(Bus bus);
 
     Optional<Bus> findById(String busNo);
 

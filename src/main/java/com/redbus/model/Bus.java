@@ -53,28 +53,14 @@ public abstract class Bus {
         availableSeats = totalSeats;
     }
 
-    public void updateSchedule(String driverName, String source, String destination,
-                               Date departureDate, int hour, int min, int km) {
-        this.driverName = driverName;
-        this.source = source;
-        this.destination = destination;
-        this.departureDate = departureDate;
-        this.departureTimeHour = hour;
-        this.departureTimeMin = min;
-        this.km = km;
-    }
-
-    public void adminViewAllBus() {
-        System.out.println("Bus No: " + busNo + " Driver : " + driverName +
-                "\tBus Type: " + getBusType() +
-                "\tSource: " + source +
-                "\tDestination: " + destination +
-                "\n\tDeparture Time: " + departureTimeHour + " : " + departureTimeMin +
-                "\tBooked Seats: " + getBookedSeats() +
-                "\tAvailable Seats: " + availableSeats +
-                "\tTotal Seats: " + totalSeats +
-                "\nPer Seat Ticket Price: " + calculateFare(1) +
-                "\tTotal Amount Recieved for today's collection: " + calculateFare(getBookedSeats()));
+    public void updateSchedule(BusSchedule schedule) {
+        this.driverName = schedule.driverName();
+        this.source = schedule.source();
+        this.destination = schedule.destination();
+        this.departureDate = schedule.departureDate();
+        this.departureTimeHour = schedule.hour();
+        this.departureTimeMin = schedule.minute();
+        this.km = schedule.km();
     }
 
     public final void show() {

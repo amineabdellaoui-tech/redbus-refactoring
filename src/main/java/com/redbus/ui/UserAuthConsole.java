@@ -12,44 +12,20 @@ public class UserAuthConsole {
     private final Scanner in;
     private final AuthService auth;
     private final BookingService booking;
+    private final ConsoleMenu menu;
 
     public UserAuthConsole(Scanner in, AuthService auth, BookingService booking) {
         this.in = in;
         this.auth = auth;
         this.booking = booking;
+        this.menu = new ConsoleMenu(in, () -> System.out.println("\n--- User Auth Menu ---"), "Invalid choice.")
+                .option(1, "User Login", this::login)
+                .option(2, "User Registration", this::register)
+                .exitOption(3, "Exit", () -> { });
     }
 
     public void run() {
-        while (true) {
-            int choice = readChoice();
-            if (choice == 1) {
-                login();
-            } else if (choice == 2) {
-                register();
-            } else if (choice == 3) {
-                return;
-            } else {
-                System.out.println("Invalid choice.");
-            }
-        }
-    }
-
-    private int readChoice() {
-        while (true) {
-            System.out.println("\n--- User Auth Menu ---");
-            System.out.println("1. User Login");
-            System.out.println("2. User Registration");
-            System.out.println("3. Exit");
-            System.out.print("Enter your choice: ");
-            if (!in.hasNextInt()) {
-                System.out.println("Invalid input. Please enter a number.");
-                in.next();
-                continue;
-            }
-            int choice = in.nextInt();
-            in.nextLine();
-            return choice;
-        }
+        menu.run();
     }
 
     private void login() {

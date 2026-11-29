@@ -26,15 +26,8 @@ public class InMemoryBusRepository implements BusRepository {
     }
 
     @Override
-    public boolean remove(String busNo) {
-        boolean removed = false;
-        for (int i = buses.size() - 1; i >= 0; i--) {
-            if (buses.get(i).getBusNo().equals(busNo)) {
-                buses.remove(i);
-                removed = true;
-            }
-        }
-        return removed;
+    public boolean remove(Bus bus) {
+        return buses.remove(bus);
     }
 
     @Override
