@@ -12,7 +12,7 @@ import java.util.Scanner;
 // Assuming Bus, User, Seat, Passenger, Ticket, BookingStatus, AcBus, AcSleeper, ExpressBus, NormalBus classes exist
 // and have the methods/fields used in BookingService.
 
-public class BookingService {
+public class BookingService implements CustomerSession {
     // Moved to private static or local scope where possible for better encapsulation.
     // Kept public static only where absolutely necessary based on original code structure.
     public static String destination, source;
@@ -36,6 +36,7 @@ public class BookingService {
         this.searchedBus = new Bus[2];
     }
 
+    @Override
     public void openSession(User user) {
         currentUser = user;
         showMenu();

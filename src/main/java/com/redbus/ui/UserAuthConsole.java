@@ -3,7 +3,7 @@ package com.redbus.ui;
 import com.redbus.exception.ValidationException;
 import com.redbus.model.User;
 import com.redbus.service.AuthService;
-import com.redbus.service.BookingService;
+import com.redbus.service.CustomerSession;
 import java.util.Optional;
 import java.util.Scanner;
 
@@ -11,10 +11,10 @@ public class UserAuthConsole {
 
     private final Scanner in;
     private final AuthService auth;
-    private final BookingService booking;
+    private final CustomerSession booking;
     private final ConsoleMenu menu;
 
-    public UserAuthConsole(Scanner in, AuthService auth, BookingService booking) {
+    public UserAuthConsole(Scanner in, AuthService auth, CustomerSession booking) {
         this.in = in;
         this.auth = auth;
         this.booking = booking;
