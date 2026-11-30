@@ -1,0 +1,603 @@
+
+========================================
+        ONLINE BUS BOOKING SYSTEM
+========================================
+1. Admin Login
+2. User Menu
+3. Exit
+Enter your choice: Enter UserName: Enter Password: 
+--- Admin Logged In ---
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: 
+--- View All Buses (Total: 1) ---
+Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
+	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
+Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: 
+--- Add New Bus Route ---
+Enter Bus ID (e.g., MH12XY5678): Enter Driver Name: Enter Bus Type (e.g.,A-AC Bus, B-Ac Sleeper, C-Express, D-Normal): Enter Source City: Enter Destination City: 
+Enter a date in the format DD/MM/YYYY (e.g., 31/12/2025):
+
+Enter a date in the format DD/MM/YYYY (e.g., 31/12/2025):
+
+Valid date entered!
+Enter Departure Time (e.g., 10:00 AM): Enter Hour (0-23)
+Enter Hour (0-59)
+Enter Total Seat Capacity (e.g., 30): Enter Km: 
+SUCCESS: New Bus Route Added!
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: Bus list is full (Maximum 2 buses allowed as per system constraint). Cannot add new busArray[i].
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: 
+--- View All Buses (Total: 2) ---
+Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
+	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
+Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Bus No: KA01 Driver : Ravi Kumar	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
+	Departure Time: 22 : 15	Booked Seats: 0	Available Seats: 6	Total Seats: 6
+Per Seat Ticket Price: 2025.0	Total Amount Recieved for today's collection: 0.0
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: 
+--- View All Buses (Total: 2) ---
+Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
+	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
+Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Bus No: KA01 Driver : Ravi Kumar	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
+	Departure Time: 22 : 15	Booked Seats: 0	Available Seats: 6	Total Seats: 6
+Per Seat Ticket Price: 2025.0	Total Amount Recieved for today's collection: 0.0
+Enter Bus id You want to update
+Are you sure you want to update this below bus? Y/N
+Bus No: KA01	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
+	Departure Time: 22 : 15	Available Seats: 6	Total Seats: 6
+ 
+Enter Driver Name: Enter Source City: Enter Destination City: 
+Enter a date in the format DD/MM/YYYY (e.g., 31/12/2025):
+
+Valid date entered!
+Enter Departure Time (e.g., 10:00 AM): 
+Enter Hour (0-23)
+Enter Min (0-59)
+Enter Km: Bus successfully updated
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: 
+--- View All Buses (Total: 2) ---
+Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
+	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
+Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Bus No: KA01 Driver : Ravi K	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
+	Departure Time: 21 : 45	Booked Seats: 0	Available Seats: 6	Total Seats: 6
+Per Seat Ticket Price: 2070.0	Total Amount Recieved for today's collection: 0.0
+Enter Bus id You want to update
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: 
+--- View All Buses (Total: 2) ---
+Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
+	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
+Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Bus No: KA01 Driver : Ravi K	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
+	Departure Time: 21 : 45	Booked Seats: 0	Available Seats: 6	Total Seats: 6
+Per Seat Ticket Price: 2070.0	Total Amount Recieved for today's collection: 0.0
+Enter Bus id You want to delete
+Are you sure you want to delete this below bus? Y/N
+Bus No: KA01	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
+	Departure Time: 21 : 45	Available Seats: 6	Total Seats: 6
+ 
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: 
+--- View All Buses (Total: 2) ---
+Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
+	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
+Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Bus No: KA01 Driver : Ravi K	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
+	Departure Time: 21 : 45	Booked Seats: 0	Available Seats: 6	Total Seats: 6
+Per Seat Ticket Price: 2070.0	Total Amount Recieved for today's collection: 0.0
+Enter Bus id You want to delete
+Are you sure you want to delete this below bus? Y/N
+Bus No: KA01	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
+	Departure Time: 21 : 45	Available Seats: 6	Total Seats: 6
+ 
+Bus Successfully Deleted
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: 
+--- Add New Bus Route ---
+Enter Bus ID (e.g., MH12XY5678): Enter Driver Name: Enter Bus Type (e.g.,A-AC Bus, B-Ac Sleeper, C-Express, D-Normal): Enter Source City: Enter Destination City: 
+Enter a date in the format DD/MM/YYYY (e.g., 31/12/2025):
+
+Valid date entered!
+Enter Departure Time (e.g., 10:00 AM): Enter Hour (0-23)
+Enter Hour (0-59)
+Enter Total Seat Capacity (e.g., 30): Enter Km: 
+SUCCESS: New Bus Route Added!
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: 
+--- View All Buses (Total: 2) ---
+Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
+	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
+Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Bus No: KA02 Driver : Sanjay	Bus Type: Express	Source: Pune	Destination: Goa
+	Departure Time: 21 : 45	Booked Seats: 0	Available Seats: 8	Total Seats: 8
+Per Seat Ticket Price: 920.0	Total Amount Recieved for today's collection: 0.0
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: 
+--- View All Bookings (Total Bus: 2) ---
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: Logging out from Admin panel...
+
+========================================
+        ONLINE BUS BOOKING SYSTEM
+========================================
+1. Admin Login
+2. User Menu
+3. Exit
+Enter your choice: Enter UserName: Enter Password: Invalid credentials. Please try again.
+
+========================================
+        ONLINE BUS BOOKING SYSTEM
+========================================
+1. Admin Login
+2. User Menu
+3. Exit
+Enter your choice: 
+--- User Auth Menu ---
+1. User Login
+2. User Registration
+3. Exit
+Enter your choice: Enter UserName: Enter Password: Enter UserId: Enter Email: Enter Phone (10 digits): Register Successfully!
+
+--- User Auth Menu ---
+1. User Login
+2. User Registration
+3. Exit
+Enter your choice: User registration limit reached (Max 2 users).
+
+--- User Auth Menu ---
+1. User Login
+2. User Registration
+3. Exit
+Enter your choice: Enter UserName: 
+Enter Password: Invalid Credentials.
+Try Again Later ...
+
+--- User Auth Menu ---
+1. User Login
+2. User Registration
+3. Exit
+Enter your choice: Enter UserName: 
+Enter Password: You Are Logged In Successfully!
+User ID: U100
+Name: amine
+Email: amine@mail.com
+Phone: 612345678
+-----------------------------
+
+--- User Logged In ---
+
+--- User Menu ---
+1. Search & Book a Bus
+2. View My Booking Details
+3. Cancel Booking
+4. Logout (Return to Main Menu)
+Enter your choice: Source : Destination : 
+Enter a date in the format DD/MM/YYYY (e.g., 31/12/2025):
+
+Valid date entered!
+
+--- Searching for: pune to goa on 31/12/2030 ---
+1. Bus No: KA02	Bus Type: Express	Source: Pune	Destination: Goa
+	Departure Time: 21 : 45	Available Seats: 8	Total Seats: 8
+ 
+-----------------------------------------
+Select the option of the bus you want to book (enter number 1 to 1): 
+ You selected: 
+Bus No: KA02	Bus Type: Express	Source: Pune	Destination: Goa
+	Departure Time: 21 : 45	Available Seats: 8	Total Seats: 8
+ 
+--- Booking Eligibility Check ---
+Scheduled Departure: <DATE>
+Current Time:        <DATE>
+Time remaining (hours): <N>
+Verdict:  BOOKABLE (More than 2 hours to departure)
+Available Seats Map (Dummy):
+1 2 3W 4 5 6W 7 8 
+Enter number of tickets you want to book
+Enter seat numbers one by one:
+Seat number 1: Seat number 2: Enter Age of 1 Passenger: Enter Name of 1 Passenger: Enter Gender (M/F/O) of 1 Passenger: Enter Age of 2 Passenger: Enter Name of 2 Passenger: Enter Gender (M/F/O) of 2 Passenger: Are you sure you want to book this ticket?y/n
+Choose Payment Option : 
+1. Upi Payment
+Enter Upi Id
+
+--- TICKET CONFIRMATION ---
+Ticket ID:<ID>
+Bus: KA02 (Express)
+Route: Pune -> Goa
+Date : <DATE>
+Passengers: 2 | Total Fare: 1840.00
+Booking Status: Pending
+--------------------------
+Passengers   :
+ - Amine (Age: 21, Gender: M)
+ - Housam (Age: 20, Gender: M)
+-----------------------------------------
+Selected Seats:
+ - Seat No: 1 | Type: Express
+ - Seat No: 3 | Type: Express
+-----------------------------------------
+Amount       : Rs. 1840.0
+Booking Date : <DATE>
+Status       : Confirmed
+=========================================
+         THANK YOU FOR BOOKING!          
+=========================================
+Would You Like to Download Ticket ? Y/N : 
+Seat No: 1, Booked: true
+Seat No: 3, Booked: true
+
+--- User Menu ---
+1. Search & Book a Bus
+2. View My Booking Details
+3. Cancel Booking
+4. Logout (Return to Main Menu)
+Enter your choice: Source : Destination : 
+Enter a date in the format DD/MM/YYYY (e.g., 31/12/2025):
+
+Valid date entered!
+
+--- Searching for: Pune to Goa on 31/12/2030 ---
+1. Bus No: KA02	Bus Type: Express	Source: Pune	Destination: Goa
+	Departure Time: 21 : 45	Available Seats: 6	Total Seats: 8
+ 
+-----------------------------------------
+Select the option of the bus you want to book (enter number 1 to 1): 
+ You selected: 
+Bus No: KA02	Bus Type: Express	Source: Pune	Destination: Goa
+	Departure Time: 21 : 45	Available Seats: 6	Total Seats: 8
+ 
+--- Booking Eligibility Check ---
+Scheduled Departure: <DATE>
+Current Time:        <DATE>
+Time remaining (hours): <N>
+Verdict:  BOOKABLE (More than 2 hours to departure)
+Available Seats Map (Dummy):
+2 4 5 6W 7 8 
+Enter number of tickets you want to book
+Enter seat numbers one by one:
+Seat number 1: Enter Age of 1 Passenger: Enter Name of 1 Passenger: Enter Gender (M/F/O) of 1 Passenger: Are you sure you want to book this ticket?y/n
+Choose Payment Option : 
+1. Upi Payment
+Enter Upi Id
+
+--- TICKET CONFIRMATION ---
+Ticket ID:<ID>
+Bus: KA02 (Express)
+Route: Pune -> Goa
+Date : <DATE>
+Passengers: 1 | Total Fare: 920.00
+Booking Status: Pending
+--------------------------
+Passengers   :
+ - Sara (Age: 19, Gender: F)
+-----------------------------------------
+Selected Seats:
+ - Seat No: 2 | Type: Express
+-----------------------------------------
+Amount       : Rs. 920.0
+Booking Date : <DATE>
+Status       : Confirmed
+=========================================
+         THANK YOU FOR BOOKING!          
+=========================================
+Would You Like to Download Ticket ? Y/N : 
+Seat No: 2, Booked: true
+
+--- User Menu ---
+1. Search & Book a Bus
+2. View My Booking Details
+3. Cancel Booking
+4. Logout (Return to Main Menu)
+Enter your choice: 
+--- YOUR BOOKINGS (2) ---
+
+--- TICKET CONFIRMATION ---
+Ticket ID:<ID>
+Bus: KA02 (Express)
+Route: Pune -> Goa
+Date : <DATE>
+Passengers: 2 | Total Fare: 1840.00
+Booking Status: Confirmed
+--------------------------
+Passengers   :
+ - Amine (Age: 21, Gender: M)
+ - Housam (Age: 20, Gender: M)
+-----------------------------------------
+Selected Seats:
+ - Seat No: 1 | Type: Express
+ - Seat No: 3 | Type: Express
+-----------------------------------------
+Amount       : Rs. 1840.0
+Booking Date : <DATE>
+Status       : Confirmed
+=========================================
+         THANK YOU FOR BOOKING!          
+=========================================
+
+--- TICKET CONFIRMATION ---
+Ticket ID:<ID>
+Bus: KA02 (Express)
+Route: Pune -> Goa
+Date : <DATE>
+Passengers: 1 | Total Fare: 920.00
+Booking Status: Confirmed
+--------------------------
+Passengers   :
+ - Sara (Age: 19, Gender: F)
+-----------------------------------------
+Selected Seats:
+ - Seat No: 2 | Type: Express
+-----------------------------------------
+Amount       : Rs. 920.0
+Booking Date : <DATE>
+Status       : Confirmed
+=========================================
+         THANK YOU FOR BOOKING!          
+=========================================
+
+--- User Menu ---
+1. Search & Book a Bus
+2. View My Booking Details
+3. Cancel Booking
+4. Logout (Return to Main Menu)
+Enter your choice: 
+--- YOUR BOOKINGS (2) ---
+
+--- TICKET CONFIRMATION ---
+Ticket ID:<ID>
+Bus: KA02 (Express)
+Route: Pune -> Goa
+Date : <DATE>
+Passengers: 2 | Total Fare: 1840.00
+Booking Status: Confirmed
+--------------------------
+Passengers   :
+ - Amine (Age: 21, Gender: M)
+ - Housam (Age: 20, Gender: M)
+-----------------------------------------
+Selected Seats:
+ - Seat No: 1 | Type: Express
+ - Seat No: 3 | Type: Express
+-----------------------------------------
+Amount       : Rs. 1840.0
+Booking Date : <DATE>
+Status       : Confirmed
+=========================================
+         THANK YOU FOR BOOKING!          
+=========================================
+
+--- TICKET CONFIRMATION ---
+Ticket ID:<ID>
+Bus: KA02 (Express)
+Route: Pune -> Goa
+Date : <DATE>
+Passengers: 1 | Total Fare: 920.00
+Booking Status: Confirmed
+--------------------------
+Passengers   :
+ - Sara (Age: 19, Gender: F)
+-----------------------------------------
+Selected Seats:
+ - Seat No: 2 | Type: Express
+-----------------------------------------
+Amount       : Rs. 920.0
+Booking Date : <DATE>
+Status       : Confirmed
+=========================================
+         THANK YOU FOR BOOKING!          
+=========================================
+Enter Ticket Id of the ticket you want to cancel
+Are you sure you want to cancel this ticket (Y/N)?
+Found Ticket ID:<ID>
+Scheduled Travel Date: <DATE>
+Difference in hours (Travel - Current): <N>
+Status: CANCELABLE (Travel is more than 4 hours in the future)
+Your Ticket Will be canceled...
+Successfully Canceled Your Ticket!
+
+--- User Menu ---
+1. Search & Book a Bus
+2. View My Booking Details
+3. Cancel Booking
+4. Logout (Return to Main Menu)
+Enter your choice: 
+--- YOUR BOOKINGS (1) ---
+
+--- TICKET CONFIRMATION ---
+Ticket ID:<ID>
+Bus: KA02 (Express)
+Route: Pune -> Goa
+Date : <DATE>
+Passengers: 2 | Total Fare: 1840.00
+Booking Status: Confirmed
+--------------------------
+Passengers   :
+ - Amine (Age: 21, Gender: M)
+ - Housam (Age: 20, Gender: M)
+-----------------------------------------
+Selected Seats:
+ - Seat No: 1 | Type: Express
+ - Seat No: 3 | Type: Express
+-----------------------------------------
+Amount       : Rs. 1840.0
+Booking Date : <DATE>
+Status       : Confirmed
+=========================================
+         THANK YOU FOR BOOKING!          
+=========================================
+
+--- User Menu ---
+1. Search & Book a Bus
+2. View My Booking Details
+3. Cancel Booking
+4. Logout (Return to Main Menu)
+Enter your choice: Logging out...
+
+--- User Auth Menu ---
+1. User Login
+2. User Registration
+3. Exit
+Enter your choice: 
+========================================
+        ONLINE BUS BOOKING SYSTEM
+========================================
+1. Admin Login
+2. User Menu
+3. Exit
+Enter your choice: Enter UserName: Enter Password: 
+--- Admin Logged In ---
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: 
+--- View All Bookings (Total Bus: 2) ---
+U100 Express Pune Goa 1840.0 Confirmed
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: 
+--- View All Buses (Total: 2) ---
+Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
+	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
+Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Bus No: KA02 Driver : Sanjay	Bus Type: Express	Source: Pune	Destination: Goa
+	Departure Time: 21 : 45	Booked Seats: 2	Available Seats: 6	Total Seats: 8
+Per Seat Ticket Price: 920.0	Total Amount Recieved for today's collection: 1840.0
+
+--- Admin Dashboard ---
+1. Add New Bus Route
+2. View All Buses
+3. View All Bookings
+4. Update Bus
+5. delete Bus
+6. Logout (Return to Main Menu)
+Enter your choice: Logging out from Admin panel...
+
+========================================
+        ONLINE BUS BOOKING SYSTEM
+========================================
+1. Admin Login
+2. User Menu
+3. Exit
+Enter your choice: Invalid choice. Please enter a number between 1 and 3.
+
+========================================
+        ONLINE BUS BOOKING SYSTEM
+========================================
+1. Admin Login
+2. User Menu
+3. Exit
+Enter your choice: Invalid input. Please enter a number.
+
+========================================
+        ONLINE BUS BOOKING SYSTEM
+========================================
+1. Admin Login
+2. User Menu
+3. Exit
+Enter your choice: Exiting...
+
+--- STDERR ---
+Error: '2030-12-31' is in a WRONG FORMAT or is an invalid date. Please use DD/MM/YYYY.
+
