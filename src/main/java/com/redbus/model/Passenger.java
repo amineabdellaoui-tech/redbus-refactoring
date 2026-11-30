@@ -1,35 +1,18 @@
 package com.redbus.model;
-public class Passenger {
-    protected int age;
-    protected String name, gender;
+import java.util.Objects;
 
-    String getName() {
-        return name;
-    }
+public class Passenger {
+    private final int age;
+    private final String name;
+    private final String gender;
 
     public Passenger(int age, String name, String gender) {
-        this.age = age;
-        this.name = name;
-        this.gender = gender;
-    }
-
-    int getAge() {
-        return age;
-    }
-
-    String getGender() {
-        return gender;
-    }
-
-    public void setAge(int age) {
+        this.name = Objects.requireNonNull(name, "name");
+        this.gender = Objects.requireNonNull(gender, "gender");
         this.age = age;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setGender(String gender) {
-        this.gender = gender;
-    }
+    public String getName() { return name; }
+    public int getAge() { return age; }
+    public String getGender() { return gender; }
 }
