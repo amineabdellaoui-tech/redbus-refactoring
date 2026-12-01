@@ -6,15 +6,15 @@ import com.redbus.payment.PaymentMethod;
 import com.redbus.payment.UpiPayment;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Scanner;
 
 // Assuming Bus, User, Seat, Passenger, Ticket, BookingStatus, AcBus, AcSleeper, ExpressBus, NormalBus classes exist
 // and have the methods/fields used in BookingService.
 
 public class BookingService implements CustomerSession {
-    public int availableBuses; // Still public as it's used to communicate search results
-
     // One Scanner on System.in is shared by the whole application: several Scanners
     // on the same stream would steal each other's buffered input.
     private static final Scanner DEFAULT_INPUT = new Scanner(System.in);
@@ -25,9 +25,7 @@ public class BookingService implements CustomerSession {
     private static final long TWO_HOURS_IN_MILLIS = 2 * MILLIS_PER_HOUR;
     private static final long FOUR_HOURS_IN_MILLIS = 4 * MILLIS_PER_HOUR;
 
-    private int searchBusCount = 0;
-
-    Bus searchedBus[] = new Bus[2];
+    private List<Bus> searchedBuses = new ArrayList<>();
     User currentUser;
     private final BusRepository busRepository;
 
@@ -39,7 +37,6 @@ public class BookingService implements CustomerSession {
     public BookingService(BusRepository busRepository, Scanner sc) {
         this.busRepository = busRepository;
         this.sc = sc;
-        this.searchedBus = new Bus[2];
     }
 
     @Override
@@ -61,9 +58,7 @@ public class BookingService implements CustomerSession {
     // --- Bus Search Methods ---
 
     public void searchBus(String source, String destination, Date storedDate) {
-        searchBusCount = 0;
-        availableBuses = 0;
-        searchedBus = new Bus[2]; // Re-initialize the array
+        searchedBuses = new ArrayList<>(); // Start every search with an empty result list
 
         // Input validation for search terms
         if (!validateNotEmpty(source, "Source") || !validateNotEmpty(destination, "Destination")) {
@@ -86,15 +81,9 @@ public class BookingService implements CustomerSession {
                 String busDateString = formatter.format(currentBus.getDepartureDate());
 
                 if (busDateString.equals(dateToMatch)) {
-                    if (searchBusCount < searchedBus.length) {
-                        searchedBus[searchBusCount++] = currentBus;
-                        availableBuses++;
-                        System.out.print((availableBuses) + ". "); // Prepend index for user selection
-                        currentBus.show();
-                    } else {
-                        System.out.println("(Search results array full, displaying only the first " + searchedBus.length + " matching buses.)");
-                        break;
-                    }
+                    searchedBuses.add(currentBus);
+                    System.out.print(searchedBuses.size() + ". "); // Prepend index for user selection
+                    currentBus.show();
                 }
             }
         }
@@ -420,7 +409,7 @@ public class BookingService implements CustomerSession {
         Date storedDate = promptAndParseDate();
         searchBus(source, destination, storedDate);
 
-        if (availableBuses == 0) {
+        if (searchedBuses.isEmpty()) {
             System.out.println(" No buses available for this route.");
         } else {
             handleBusSelectionAndBooking(storedDate);
@@ -431,7 +420,7 @@ public class BookingService implements CustomerSession {
         while (true) {
             System.out.println("-----------------------------------------");
             System.out.println("Select the option of the bus you want to book (enter number 1 to "
-                    + availableBuses + "): "); // Changed prompt to start from 1
+                    + searchedBuses.size() + "): "); // Changed prompt to start from 1
 
             if (!sc.hasNextInt()) {
                 System.out.println("Invalid input. Please enter a number.");
@@ -441,13 +430,11 @@ public class BookingService implements CustomerSession {
             int choice = sc.nextInt();
             sc.nextLine(); // Consume newline
 
-            // The original logic used 0 to (availableBuses - 1) for array indexing,
-            // but the printout used a 1-based index `availableBuses++`.
-            // Sticking to 0-based index for `searchedBus` access, but adjusting for user input.
+            // The menu shows a 1-based number, the list is 0-based.
             int busIndex = choice - 1;
 
-            if (busIndex >= 0 && busIndex < availableBuses) {
-                Bus selectedBus = searchedBus[busIndex];
+            if (busIndex >= 0 && busIndex < searchedBuses.size()) {
+                Bus selectedBus = searchedBuses.get(busIndex);
                 System.out.println(" You selected: ");
                 selectedBus.show();
 
