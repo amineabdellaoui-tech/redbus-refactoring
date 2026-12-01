@@ -18,6 +18,8 @@ public class AdminConsole {
     private final AdminService admin;
     private final DateInput dateInput;
     private final ConsoleMenu menu;
+    private final BusPrinter adminPrinter = new AdminBusPrinter();
+    private final BusPrinter shortPrinter = new ShortBusPrinter();
 
     public AdminConsole(Scanner in, AdminSession session, AdminService admin) {
         this.in = in;
@@ -117,7 +119,7 @@ public class AdminConsole {
             return;
         }
         for (Bus bus : admin.listBuses()) {
-            printAdminDetails(bus);
+            adminPrinter.print(bus);
         }
     }
 
@@ -187,20 +189,7 @@ public class AdminConsole {
     private boolean confirm(String question, Bus bus) {
         System.out.println(question);
         char answer = in.next().charAt(0);
-        bus.show();
+        shortPrinter.print(bus);
         return answer == 'Y' || answer == 'y';
-    }
-
-    private void printAdminDetails(Bus bus) {
-        System.out.println("Bus No: " + bus.getBusNo() + " Driver : " + bus.getDriverName() +
-                "\tBus Type: " + bus.getBusType() +
-                "\tSource: " + bus.getSource() +
-                "\tDestination: " + bus.getDestination() +
-                "\n\tDeparture Time: " + bus.getDepartureTimeHour() + " : " + bus.getDepartureTimeMin() +
-                "\tBooked Seats: " + bus.getBookedSeats() +
-                "\tAvailable Seats: " + bus.getAvailableSeats() +
-                "\tTotal Seats: " + bus.getTotalSeats() +
-                "\nPer Seat Ticket Price: " + bus.calculateFare(1) +
-                "\tTotal Amount Recieved for today's collection: " + bus.calculateFare(bus.getBookedSeats()));
     }
 }
