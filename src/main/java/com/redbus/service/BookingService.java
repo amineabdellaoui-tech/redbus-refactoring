@@ -13,26 +13,32 @@ import java.util.Scanner;
 // and have the methods/fields used in BookingService.
 
 public class BookingService implements CustomerSession {
-    // Moved to private static or local scope where possible for better encapsulation.
-    // Kept public static only where absolutely necessary based on original code structure.
-    public static String destination, source;
     public int availableBuses; // Still public as it's used to communicate search results
 
-    public static final Scanner sc = new Scanner(System.in);
+    // One Scanner on System.in is shared by the whole application: several Scanners
+    // on the same stream would steal each other's buffered input.
+    private static final Scanner DEFAULT_INPUT = new Scanner(System.in);
+    private final Scanner sc;
 
     private static final long MILLIS_PER_MINUTE = 60 * 1000;
     private static final long MILLIS_PER_HOUR = 60 * MILLIS_PER_MINUTE;
     private static final long TWO_HOURS_IN_MILLIS = 2 * MILLIS_PER_HOUR;
     private static final long FOUR_HOURS_IN_MILLIS = 4 * MILLIS_PER_HOUR;
 
-    static int searchBusCount = 0;
+    private int searchBusCount = 0;
 
     Bus searchedBus[] = new Bus[2];
     User currentUser;
     private final BusRepository busRepository;
 
     public BookingService(BusRepository busRepository) {
+        this(busRepository, DEFAULT_INPUT);
+    }
+
+    // The input is injected, so a test can give the service a fake keyboard.
+    public BookingService(BusRepository busRepository, Scanner sc) {
         this.busRepository = busRepository;
+        this.sc = sc;
         this.searchedBus = new Bus[2];
     }
 
@@ -122,7 +128,7 @@ public class BookingService implements CustomerSession {
                 selectedSeats[i] = new Seat(seatNo, selectedBus.getBusType());
             } else {
                 System.out.println("Seat " + seatNo + " is already booked. Please select a valid seat number.");
-                i--; // Decrement i to re-enter this seat   
+                i--; // Decrement i to re-enter this seat
             }
         }
         sc.nextLine(); // Consume final newline after seat numbers
@@ -407,9 +413,9 @@ public class BookingService implements CustomerSession {
 
     private void handleSearchAndBooking() {
         System.out.print("Source : ");
-        source = sc.nextLine();
+        String source = sc.nextLine();
         System.out.print("Destination : ");
-        destination = sc.nextLine();
+        String destination = sc.nextLine();
 
         Date storedDate = promptAndParseDate();
         searchBus(source, destination, storedDate);
