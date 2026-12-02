@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Scanner;
+import java.time.Clock;
 
 // Assuming Bus, User, Seat, Passenger, Ticket, BookingStatus, AcBus, AcSleeper, ExpressBus, NormalBus classes exist
 // and have the methods/fields used in BookingService.
@@ -19,6 +20,7 @@ public class BookingService implements CustomerSession {
     // on the same stream would steal each other's buffered input.
     private static final Scanner DEFAULT_INPUT = new Scanner(System.in);
     private final Scanner sc;
+    private final Clock clock;
 
     private static final long MILLIS_PER_MINUTE = 60 * 1000;
     private static final long MILLIS_PER_HOUR = 60 * MILLIS_PER_MINUTE;
@@ -30,13 +32,18 @@ public class BookingService implements CustomerSession {
     private final BusRepository busRepository;
 
     public BookingService(BusRepository busRepository) {
-        this(busRepository, DEFAULT_INPUT);
+        this(busRepository, DEFAULT_INPUT, Clock.systemDefaultZone());
     }
 
-    // The input is injected, so a test can give the service a fake keyboard.
+    // The input and clock are injectable for deterministic tests.
     public BookingService(BusRepository busRepository, Scanner sc) {
+        this(busRepository, sc, Clock.systemDefaultZone());
+    }
+
+    public BookingService(BusRepository busRepository, Scanner sc, Clock clock) {
         this.busRepository = busRepository;
         this.sc = sc;
+        this.clock = clock;
     }
 
     @Override
@@ -313,7 +320,7 @@ public class BookingService implements CustomerSession {
         // 1. Combine the stored date and bus time
         Date finalTravelDate = createFinalTravelDate(selectedBus, storedDate);
 
-        Date currentDate = new Date();
+        Date currentDate = Date.from(clock.instant());
 
         // 2. Calculate the difference: Final Travel Time - Current Time
         long diffInMillis = finalTravelDate.getTime() - currentDate.getTime();
@@ -338,7 +345,7 @@ public class BookingService implements CustomerSession {
 
     public boolean ticketCancelable(Date travelDate) {
 
-        Date currentDate = new Date();
+        Date currentDate = Date.from(clock.instant());
 
         long diffInMillis = travelDate.getTime() - currentDate.getTime();
 
