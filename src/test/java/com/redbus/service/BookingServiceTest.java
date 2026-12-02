@@ -1,5 +1,16 @@
 package com.redbus.service;
 
+
+
+import com.redbus.model.BookingStatus;
+import com.redbus.model.Ticket;
+import com.redbus.model.User;
+
+import java.util.concurrent.atomic.AtomicReference;
+
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
 import com.redbus.model.Bus;
 import com.redbus.model.BusBuilder;
 import com.redbus.model.BusType;
@@ -87,5 +98,76 @@ class BookingServiceTest {
                 expected,
                 bookingService.ticketCancelable(travelDate)
         );
+    }
+
+
+    @Test
+    void shouldNotifyObserverAfterBookingConfirmation() {
+        String input = "1\n1\n20\nHousam\nM\ny\n1\nhousam@bank\nn\n";
+
+        BookingService service = new BookingService(
+                new InMemoryBusRepository(2),
+                new Scanner(input),
+                Clock.fixed(NOW, ZoneOffset.UTC)
+        );
+
+        User user = new User(
+                "housam",
+                "password",
+                "user1",
+                "housam@example.com",
+                123456789L
+        );
+
+        service.currentUser = user;
+
+        AtomicReference<Ticket> notifiedTicket = new AtomicReference<>();
+
+        service.addObserver(notifiedTicket::set);
+
+        Bus bus = createBus(15, 0);
+
+        service.selectSeats(bus, TRAVEL_DAY);
+
+        assertNotNull(notifiedTicket.get());
+        assertSame(user.getTickets()[0], notifiedTicket.get());
+
+        assertEquals(
+                BookingStatus.Confirmed,
+                notifiedTicket.get().getStatus()
+        );
+    }
+
+
+
+
+    @Test
+    void shouldNotNotifyObserverWhenBookingIsDeclined() {
+        String input = "1\n1\n20\nHousam\nM\nn\n";
+
+        BookingService service = new BookingService(
+                new InMemoryBusRepository(2),
+                new Scanner(input),
+                Clock.fixed(NOW, ZoneOffset.UTC)
+        );
+
+        User user = new User(
+                "housam",
+                "password",
+                "user1",
+                "housam@example.com",
+                123456789L
+        );
+
+        service.currentUser = user;
+
+        AtomicReference<Ticket> notifiedTicket = new AtomicReference<>();
+
+        service.addObserver(notifiedTicket::set);
+
+        service.selectSeats(createBus(15, 0), TRAVEL_DAY);
+
+        assertEquals(0, user.getTicketCount());
+        assertEquals(null, notifiedTicket.get());
     }
 }
