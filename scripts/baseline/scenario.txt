@@ -64,9 +64,8 @@ admin
 nope
 # ---------- user side ----------
 2
-# register (the first username line is eaten by an extra nextLine)
+# register
 2
-amine
 amine
 pass123
 U100
