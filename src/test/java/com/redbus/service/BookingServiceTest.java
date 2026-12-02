@@ -39,5 +39,53 @@ class BookingServiceTest {
         );
     }
 
+    private Bus createBus(int hour, int minute) {
+        return new BusBuilder()
+                .number("TEST-1")
+                .type(BusType.NORMAL)
+                .route("A", "B")
+                .departure(TRAVEL_DAY, hour, minute)
+                .seats(2, "Normal")
+                .distanceKm(100)
+                .build();
+    }
 
+    @ParameterizedTest
+    @CsvSource({
+            "11, 59, false",
+            "12,  0, false",
+            "12,  1, true"
+    })
+    void shouldApplyTwoHourBookingRule(
+            int departureHour,
+            int departureMinute,
+            boolean expected) {
+
+        Bus bus = createBus(departureHour, departureMinute);
+
+        assertEquals(
+                expected,
+                bookingService.canBookTicket(bus, TRAVEL_DAY)
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "239, false",
+            "240, false",
+            "241, true"
+    })
+    void shouldApplyFourHourCancellationRule(
+            long minutesUntilDeparture,
+            boolean expected) {
+
+        Date travelDate = Date.from(
+                NOW.plusSeconds(minutesUntilDeparture * 60)
+        );
+
+        assertEquals(
+                expected,
+                bookingService.ticketCancelable(travelDate)
+        );
+    }
 }
