@@ -2,7 +2,6 @@ package com.redbus.ui;
 
 import com.redbus.model.Bus;
 import com.redbus.model.BusSchedule;
-import com.redbus.model.Ticket;
 import com.redbus.service.AdminService;
 import com.redbus.service.AdminSession;
 import java.util.Date;
@@ -15,7 +14,7 @@ public class AdminConsole {
     private final AdminService admin;
     private final DateInput dateInput;
     private final ConsoleMenu menu;
-    private final BusPrinter adminPrinter = new AdminBusPrinter();
+    private final BusListScreen busList;
     private final BusPrinter shortPrinter = new ShortBusPrinter();
 
     public AdminConsole(Scanner in, AdminSession session, AdminService admin) {
@@ -23,11 +22,12 @@ public class AdminConsole {
         this.session = session;
         this.admin = admin;
         this.dateInput = new DateInput(in);
+        this.busList = new BusListScreen(admin);
         this.menu = new ConsoleMenu(in, () -> System.out.println("\n--- Admin Dashboard ---"),
                 "Invalid choice. Please try again.")
                 .option(1, "Add New Bus Route", new AddBusScreen(in, admin, dateInput))
-                .option(2, "View All Buses", this::viewAllBuses)
-                .option(3, "View All Bookings", this::viewAllBookings)
+                .option(2, "View All Buses", busList)
+                .option(3, "View All Bookings", new BookingListScreen(admin))
                 .option(4, "Update Bus", this::updateBus)
                 .option(5, "delete Bus", this::deleteBus)
                 .exitOption(6, "Logout (Return to Main Menu)", this::logout);
@@ -52,26 +52,8 @@ public class AdminConsole {
         session.logout();
     }
 
-    private void viewAllBuses() {
-        System.out.println("\n--- View All Buses (Total: " + admin.busCount() + ") ---");
-        if (admin.busCount() == 0) {
-            System.out.println("No buses have been added yet.");
-            return;
-        }
-        for (Bus bus : admin.listBuses()) {
-            adminPrinter.print(bus);
-        }
-    }
-
-    private void viewAllBookings() {
-        System.out.println("\n--- View All Bookings (Total Bus: " + admin.busCount() + ") ---");
-        for (Ticket ticket : admin.listBookings()) {
-            ticket.getSummary();
-        }
-    }
-
     private void updateBus() {
-        viewAllBuses();
+        busList.execute();
         if (admin.busCount() == 0) {
             return;
         }
@@ -106,7 +88,7 @@ public class AdminConsole {
     }
 
     private void deleteBus() {
-        viewAllBuses();
+        busList.execute();
         if (admin.busCount() == 0) {
             return;
         }
