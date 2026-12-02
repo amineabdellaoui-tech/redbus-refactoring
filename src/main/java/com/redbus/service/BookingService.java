@@ -31,6 +31,8 @@ public class BookingService implements CustomerSession {
     User currentUser;
     private final BusRepository busRepository;
 
+    private final List<BookingObserver> observers = new ArrayList<>();
+
     public BookingService(BusRepository busRepository) {
         this(busRepository, DEFAULT_INPUT, Clock.systemDefaultZone());
     }
@@ -265,6 +267,11 @@ public class BookingService implements CustomerSession {
 
         // 6. Handle Ticket Display/Download
         resultTicket.showTicket();
+
+        if (resultTicket.getStatus() == BookingStatus.Confirmed) {
+            notifyBookingConfirmed(resultTicket);
+        }
+
         handleTicketDownload(resultTicket);
 
         // 7. Finalize Booking
@@ -556,6 +563,21 @@ public class BookingService implements CustomerSession {
                     System.out.println("Invalid choice. Please try again.");
                     break;
             }
+        }
+    }
+
+
+    public void addObserver(BookingObserver observer) {
+        observers.add(observer);
+    }
+
+    public void removeObserver(BookingObserver observer) {
+        observers.remove(observer);
+    }
+
+    private void notifyBookingConfirmed(Ticket ticket) {
+        for (BookingObserver observer : new ArrayList<>(observers)) {
+            observer.onBookingConfirmed(ticket);
         }
     }
 }
