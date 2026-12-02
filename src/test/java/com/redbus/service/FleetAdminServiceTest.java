@@ -45,14 +45,22 @@ class FleetAdminServiceTest {
     }
 
     @Test
-    void updateChangesScheduleAndFreesSeats() {
-        bus.reserveSeats(2);
-
+    void updateChangesTheSchedule() {
         admin.updateBus(bus, new BusSchedule("Ravi", "Pune", "Goa", TestData.day(1, 1, 2031), 7, 0, 500));
 
         assertEquals("Ravi", bus.getDriverName());
         assertEquals(500, bus.getKm());
-        assertEquals(bus.getTotalSeats(), bus.getAvailableSeats());
+    }
+
+    // bug from the original code: updating a bus freed the seats already booked
+    @Test
+    void updateKeepsTheBookedSeats() {
+        bus.reserveSeats(2);
+
+        admin.updateBus(bus, new BusSchedule("Ravi", "Pune", "Goa", TestData.day(1, 1, 2031), 7, 0, 500));
+
+        assertEquals(6, bus.getAvailableSeats());
+        assertEquals(2, bus.getBookedSeats());
     }
 
     @Test
