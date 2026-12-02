@@ -11,7 +11,7 @@ import com.redbus.repository.UserRepository;
 import com.redbus.service.AdminService;
 import com.redbus.service.AdminSession;
 import com.redbus.service.AuthService;
-import com.redbus.service.BookingService;
+import com.redbus.service.BookingFacade;
 import com.redbus.service.FleetAdminService;
 import com.redbus.service.SecuredAdminService;
 import com.redbus.ui.AdminConsole;
@@ -40,7 +40,7 @@ public class RedBusApp {
         AdminConsole adminConsole = new AdminConsole(in, adminSession, adminService);
 
         AuthService auth = new AuthService(users);
-        BookingService booking = new BookingService(buses);
+        BookingFacade booking = new BookingFacade(buses);
         UserAuthConsole userConsole = new UserAuthConsole(in, auth, booking);
 
         mainMenu(in, adminConsole, userConsole).run();
