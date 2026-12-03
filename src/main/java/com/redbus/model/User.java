@@ -46,6 +46,16 @@ public class User {
         }
     }
 
+    public void removeTicket(Ticket t) {
+        for (int i = 0; i < tickets.length; i++) {
+            if (tickets[i] == t) {
+                tickets[i] = null;
+                ticketCount--;
+                return;
+            }
+        }
+    }
+
     public void viewBookings() {
         if (ticketCount == 0) {
             System.out.println("\nNo bookings found.");

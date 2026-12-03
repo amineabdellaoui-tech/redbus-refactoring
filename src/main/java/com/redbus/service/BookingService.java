@@ -496,9 +496,7 @@ public class BookingService implements CustomerSession {
                         }
                     }
 
-                    // Remove ticket from user's array
-                    currentUser.getTickets()[i] = null;
-                    currentUser.setTicketCount(currentUser.getTicketCount() - 1);
+                    currentUser.removeTicket(t);
 
                     System.out.println("Successfully Canceled Your Ticket!");
                     ticketFoundAndCanceled = true;
