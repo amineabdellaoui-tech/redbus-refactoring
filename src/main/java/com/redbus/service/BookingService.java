@@ -77,36 +77,10 @@ public class BookingService implements CustomerSession {
     // --- Seat Selection Helper Methods ---
 
     private Seat[] processSeatSelection(Bus selectedBus, int numTickets) {
-        Seat[] selectedSeats = new Seat[numTickets];
-        System.out.println("Enter seat numbers one by one:");
+        SeatSelectionService seatSelectionService =
+                new SeatSelectionService(sc);
 
-        for (int i = 0; i < numTickets; i++) {
-            System.out.print("Seat number " + (i + 1) + ": ");
-            if (!sc.hasNextInt()) {
-                System.out.println("Invalid seat number input. Aborting seat selection.");
-                sc.next();
-                return null; // Return null to indicate failure
-            }
-            int seatNo = sc.nextInt();
-
-            // Input validation for seat number range
-            if (seatNo < 1 || seatNo > selectedBus.getSeats().length) {
-                System.out.println("Invalid seat number: " + seatNo + ". Must be between 1 and " + selectedBus.getSeats().length + ".");
-                i--; // Decrement i to re-enter this seat
-                continue;
-            }
-
-            // Check availability
-            if (!selectedBus.getSeats()[seatNo - 1].isBooked()) {
-                selectedBus.getSeats()[seatNo - 1].setBooked(true); // Mark as booked immediately
-                selectedSeats[i] = new Seat(seatNo, selectedBus.getBusType());
-            } else {
-                System.out.println("Seat " + seatNo + " is already booked. Please select a valid seat number.");
-                i--; // Decrement i to re-enter this seat
-            }
-        }
-        sc.nextLine(); // Consume final newline after seat numbers
-        return selectedSeats;
+        return seatSelectionService.selectSeats(selectedBus, numTickets);
     }
 
 
