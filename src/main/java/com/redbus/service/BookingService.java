@@ -64,14 +64,14 @@ public class BookingService implements CustomerSession {
         }
         return true;
     }
-
     // --- Bus Search Methods ---
 
     public void searchBus(String source, String destination, Date storedDate) {
         searchedBuses = new ArrayList<>(); // Start every search with an empty result list
 
         // Input validation for search terms
-        if (!validateNotEmpty(source, "Source") || !validateNotEmpty(destination, "Destination")) {
+        if (!InputValidator.validateNotEmpty(source, "Source")
+                || !InputValidator.validateNotEmpty(destination, "Destination")) {
             System.out.println("Bus search aborted.");
             return;
         }
@@ -162,11 +162,10 @@ public class BookingService implements CustomerSession {
             gender = sc.nextLine().trim().toUpperCase();
 
             // Validation for Name and Gender
-            if (!validateNotEmpty(name, "Passenger Name")) {
+            if (!InputValidator.validateNotEmpty(name, "Passenger Name")) {
                 i--;
                 continue;
             }
-
             if (!gender.equals("M") && !gender.equals("F") && !gender.equals("O")) {
                 System.out.println("Invalid gender. Please use M, F, or O.");
                 i--;
