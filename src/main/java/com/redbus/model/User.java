@@ -49,7 +49,11 @@ public class User {
     public void removeTicket(Ticket t) {
         for (int i = 0; i < tickets.length; i++) {
             if (tickets[i] == t) {
-                tickets[i] = null;
+                // shift the next tickets left so there is no hole
+                for (int j = i; j < ticketCount - 1; j++) {
+                    tickets[j] = tickets[j + 1];
+                }
+                tickets[ticketCount - 1] = null;
                 ticketCount--;
                 return;
             }
