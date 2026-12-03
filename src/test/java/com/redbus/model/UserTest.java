@@ -51,6 +51,23 @@ class UserTest {
         assertEquals(2, user.getTicketCount());
     }
 
+    // bug: cancelling the first ticket left an empty slot, the next booking overwrote the second one
+    @Test
+    void removingFirstTicketKeepsTheSecondOne() {
+        Ticket first = ticket(1);
+        Ticket second = ticket(2);
+        Ticket third = ticket(3);
+        user.addTicket(first);
+        user.addTicket(second);
+
+        user.removeTicket(first);
+        user.addTicket(third);
+
+        assertEquals(2, user.getTicketCount());
+        assertSame(second, user.getTickets()[0]);
+        assertSame(third, user.getTickets()[1]);
+    }
+
     private Ticket ticket(double id) {
         Seat[] seats = {new Seat(1, "Express")};
         Passenger[] passengers = {new Passenger(20, "Amine", "M")};
