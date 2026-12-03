@@ -1,0 +1,99 @@
+classDiagram
+    direction TB
+    class Bus {
+        <<abstract, Product, Context>>
+        -String busNo
+        -BusType type
+        -FarePolicy farePolicy
+        -Seat[] seats
+        #Bus(BusType, BusBuilder)
+        +calculateFare(int seats) double
+        +reserveSeats(int)
+        +releaseSeats(int)
+        +resetAvailableSeats()
+        +updateSchedule(BusSchedule)
+        +getSeats() Seat[]
+        +show()
+        +showDetails()
+    }
+    class AcBus {
+        <<ConcreteProduct>>
+    }
+    class AcSleeper {
+        <<ConcreteProduct>>
+    }
+    class ExpressBus {
+        <<ConcreteProduct>>
+    }
+    class NormalBus {
+        <<ConcreteProduct>>
+    }
+    class BusType {
+        <<enumeration, Creator>>
+        AC
+        AC_SLEEPER
+        EXPRESS
+        NORMAL
+        -char menuCode
+        -String label
+        -double defaultRatePerKm
+        ~create(BusBuilder)* Bus
+        +fromMenuCode(char)$ BusType
+    }
+    class BusBuilder {
+        <<Builder>>
+        +number(String) BusBuilder
+        +driver(String) BusBuilder
+        +type(BusType) BusBuilder
+        +route(String, String) BusBuilder
+        +departure(Date, int, int) BusBuilder
+        +seats(int, String) BusBuilder
+        +distanceKm(int) BusBuilder
+        +farePolicy(FarePolicy) BusBuilder
+        +build() Bus
+    }
+    class FarePolicy {
+        <<interface, Strategy>>
+        +farePerSeat(int km) double
+    }
+    class PerKmFare {
+        <<ConcreteStrategy>>
+        -double ratePerKm
+        +farePerSeat(int km) double
+    }
+    class BusSchedule {
+        <<record>>
+        driverName, source, destination
+        departureDate, hour, minute, km
+    }
+    class Seat {
+        -int seatNo
+        -boolean booked
+        +isBooked() boolean
+        +setBooked(boolean)
+    }
+    class User {
+        -String userName
+        -String passWord
+        -Ticket[] tickets
+        -int ticketCount
+        +checkCredentials(String, String) boolean
+        +getTickets() Ticket[]
+        +addTicket(Ticket)
+        +removeTicket(Ticket)
+        +viewBookings()
+    }
+    class Ticket
+    Bus <|-- AcBus
+    Bus <|-- AcSleeper
+    Bus <|-- ExpressBus
+    Bus <|-- NormalBus
+    Bus *-- Seat
+    Bus --> BusType
+    Bus o-- FarePolicy : Strategy
+    FarePolicy <|.. PerKmFare
+    BusBuilder --> BusType : build() calls create()
+    BusType ..> Bus : Factory Method
+    Bus ..> BusSchedule
+    User o-- Ticket
+    Ticket --> Bus
