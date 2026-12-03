@@ -1,60 +1,74 @@
-# 🚌 Java Redbus Console Application
+# RedBus Console: refactoring project
 
-A comprehensive Java console-based application that simulates an online bus ticket booking platform. This project provides role-based access for both Administrators and Users, featuring bus management, seat reservation, ticket cancellation, and a simulated UPI payment gateway using Java Multithreading.
+**Course:** Software Engineering, UM6P College of Computing
+**Team:** Amine Abdellaoui, Housam El Gouina
 
-## 🛠️ Features and Functionalities
+This repository is a refactoring of the [Java RedBus Console Application](https://github.com/pratik-soneji/Java-RedBus-Console-Application) by Pratik Soneji, a console bus ticket booking system (admin and user roles, bus management, seat booking, UPI payment simulation, cancellation, ticket export).
 
-### 1. User Module
-- **Authentication**: Users can register and log securely into the system.
-- **Search Buses**: Search for available buses by entering the source, destination, and travel date.
-- **Seat Booking & Reservation**: 
-  - View real-time seat availability.
-  - Select specific seat numbers and enter passenger details.
-- **Booking Cancellation**: Users can cancel their tickets (cancellation is allowed only if the departure time is more than 4 hours away).
-- **View Bookings**: View a history of booked tickets.
-- **Download Ticket**: Users can generate and download their e-tickets as a text file (`Ticket_RedBus.txt`).
+The goal is to improve the design (SOLID, coupling/cohesion, design patterns) **without changing the behaviour** of the program. The original history is kept: commit `488253c` is the original code.
 
-### 2. Admin Module
-- **Admin Dashboard**: Secure login for administrators (credentials: `admin`/`admin`).
-- **Bus Management**:
-  - Add new bus routes, specifying bus type (AC, AC Sleeper, Express, Normal), seat capacity, route, and timing.
-  - View all registered buses.
-  - Update existing bus schedules and details.
-  - Delete buses from the system.
-- **View All Bookings**: Admins can monitor all tickets booked by users across the platform.
+## Work split
 
-### 3. Payment System & Multithreading Implementation
-**Note:** The UPI payment feature in this console-based application is a simple object-oriented simulation built with standard Java classes. It **does not** integrate with any real UPI payment gateways or process actual financial transactions.
+| Part | Owner | Scope | Branch |
+|---|---|---|---|
+| A | Amine Abdellaoui | bus fleet, administration, user accounts, payment | `amine/admin` |
+| B | Housam | bus search, booking, cancellation, tickets | `housam/booking` |
 
-The application uses this simple setup to demonstrate the **Producer-Consumer** multithreading design pattern in an asynchronous payment processing context:
+Each finished step is merged into `refactoring` only when the characterization test prints `OK`.
 
-- **`UpiPay` Class (Shared Resource):** Contains synchronized `put()` (request payment) and `get()` (process payment) methods. It uses `wait()` and `notify()` for inter-thread communication, relying on a boolean `requested` flag to ensure synchronized data flow.
-- **Producer Thread (`UserUpiPay`):** Represents the user initiating a payment request. It calls the `put()` method to submit the request.
-- **Consumer Thread (`UserUpiPayResponse`):** Represents the payment gateway/server processing the request. It calls the `get()` method to accept and verify the transaction.
-- **Synchronization**: This implementation ensures that a payment response is generated only after a payment request is made, preventing race conditions and simulating an asynchronous transaction pipeline.
+## Documents
 
-## 🏗️ Project Architecture & OOP Concepts
-- **Inheritance & Polymorphism**: Abstract `Bus` class acts as a base for specific bus types like `AcBus`, `AcSleeper`, `ExpressBus`, and `NormalBus`. Dynamic method dispatch is used to calculate varying fare rates.
-- **Encapsulation**: Object properties (User, Ticket, Bus, Passenger) are strictly encapsulated using getter and setter methods.
-- **Abstraction**: Complex business logic like booking algorithms and multithreaded payments are abstracted away from the user menu.
+- [`docs/DIAGNOSTIC.md`](docs/DIAGNOSTIC.md): problems found in the original code, with line numbers
+- [`docs/uml/`](docs/uml/): class diagrams (Mermaid sources and PNG)
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml): CI, runs the tests and the regression test on every push and pull request
 
-## 🚀 How to Run
+## Requirements
 
-1. Compile the Java files:
-   ```bash
-   javac *.java
-   ```
-2. Run the main application:
-   ```bash
-   java RedBusApp
-   ```
-3. Use the interactive console menu to navigate as an Admin or a User.
+- JDK 17 or newer
+- Maven (only to build the jar and run the JUnit tests)
 
-## 📂 Project Structure
-- `RedBusApp.java` - Application entry point.
-- `BookingService.java` - Core business logic for searching and booking.
-- `Admin.java` - Administrator functionalities.
-- `Bus.java` (and subclasses) - Bus modeling.
-- `User.java` - User profile and history management.
-- `Ticket.java` - Ticket generation and file I/O operations.
-- `ProdConsumProb.java` & `Payment.java` - Multithreading and payment interfaces.
+## Build, run, test
+
+```bash
+mvn package                                   # compile and run the JUnit 5 tests
+java -jar target/redbus-console-1.0-SNAPSHOT.jar
+```
+
+Without Maven (JDK only):
+
+```bash
+javac -d out $(find src/main/java -name "*.java")
+java -cp out com.redbus.app.RedBusApp
+```
+
+Default accounts: admin `admin` / `admin`, user `a` / `a`.
+
+## Safety net (characterization test)
+
+```bash
+sh scripts/check_baseline.sh        # Linux / macOS
+scripts\check_baseline.bat          # Windows
+```
+
+It replays `scripts/baseline/scenario.txt` line by line and compares the output with `scripts/baseline/expected-output.txt`, recorded on the original code. It must print `OK: output identical to baseline` after every refactoring step. It only needs the JDK.
+
+## Project structure
+
+```
+src/main/java/com/redbus/
+  app/          RedBusApp (entry point, creates and connects the objects)
+  model/        Bus and subclasses, BusType, BusBuilder, Seat, User, Ticket, ...
+  pricing/      FarePolicy, PerKmFare
+  repository/   BusRepository, UserRepository and in-memory versions
+  service/      AuthService (+ registration checks), AdminService (+ proxy), BookingService, ...
+  payment/      PaymentMethod, UpiPayment (adapter), UpiGatewaySimulator
+  ui/           ConsoleMenu, AdminConsole and its screens, UserAuthConsole, BusPrinter, DateInput
+  exception/    BusException, ValidationException, AccessDeniedException
+src/test/java/  JUnit tests
+scripts/        characterization test
+docs/           diagnostic, UML
+```
+
+## Status
+
+Part A is refactored, part B is in progress. CI runs on GitHub Actions.

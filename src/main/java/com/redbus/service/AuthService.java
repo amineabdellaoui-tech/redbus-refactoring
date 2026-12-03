@@ -3,18 +3,28 @@ package com.redbus.service;
 import com.redbus.exception.ValidationException;
 import com.redbus.model.User;
 import com.redbus.repository.UserRepository;
+import com.redbus.service.validation.EmailCheck;
+import com.redbus.service.validation.NotEmptyCheck;
+import com.redbus.service.validation.PhoneCheck;
+import com.redbus.service.validation.RegistrationCheck;
+import com.redbus.service.validation.RegistrationForm;
 import java.util.Optional;
 
 public class AuthService {
 
-    private static final String EMAIL_PATTERN = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$";
-    private static final String PHONE_PATTERN = "\\d{10}";
-
     private final UserRepository users;
+    private final RegistrationCheck registrationChecks;
     private User currentUser;
 
     public AuthService(UserRepository users) {
         this.users = users;
+        // same order as the old if statements
+        registrationChecks = new NotEmptyCheck("UserName", RegistrationForm::getUserName);
+        registrationChecks
+                .then(new NotEmptyCheck("Password", RegistrationForm::getPassword))
+                .then(new NotEmptyCheck("UserId", RegistrationForm::getUserId))
+                .then(new EmailCheck())
+                .then(new PhoneCheck());
     }
 
     public boolean canRegister() {
@@ -27,15 +37,7 @@ public class AuthService {
 
     public User register(String userName, String password, String userId, String email, String phone)
             throws ValidationException {
-        requireNotEmpty(userName, "UserName");
-        requireNotEmpty(password, "Password");
-        requireNotEmpty(userId, "UserId");
-        if (email == null || !email.matches(EMAIL_PATTERN)) {
-            throw new ValidationException(" ERROR: Invalid Email format.");
-        }
-        if (phone == null || !phone.matches(PHONE_PATTERN)) {
-            throw new ValidationException(" ERROR: Phone number must be exactly 10 digits.");
-        }
+        registrationChecks.check(new RegistrationForm(userName, password, userId, email, phone));
         User user = new User(userName, password, userId, email, Long.parseLong(phone));
         users.add(user);
         return user;

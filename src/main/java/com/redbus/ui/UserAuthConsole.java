@@ -59,9 +59,7 @@ public class UserAuthConsole {
             System.out.println("User registration limit reached (Max " + auth.maxUsers() + " users).");
             return;
         }
-        // old reading order kept (known bug)
         System.out.print("Enter UserName: ");
-        in.nextLine();
         String userName = in.nextLine();
         System.out.print("Enter Password: ");
         String password = in.next();
