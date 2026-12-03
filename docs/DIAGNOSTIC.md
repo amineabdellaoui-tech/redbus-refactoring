@@ -23,18 +23,62 @@ Each problem is given with its file, its original line numbers, the course notio
 
 ## Part A: Bus fleet, administration, user accounts, payment (Amine)
 
-> **To be completed by Amine.** Suggested table columns: `# | file and lines | problem | notion | planned commit | status`.
+Line numbers refer to the original code (tag `legacy`, commit `488253c`).
 
-Files in scope: `Bus` and its 4 subclasses, `Seat`, `User`, `RedBusApp`, `Admin`, `Payment`, `ProdConsumProb`.
+### A.1 SOLID violations
 
-Points already visible in the original code:
-- Duplicated `calculateFare` / `adminViewAllBus` in the 4 bus subclasses.
-- Static per-km prices.
-- `switch` on the bus type in `Admin.addNewBusRoute`.
-- `Admin` and `RedBusApp` inheriting from `BookingService`.
-- Fixed arrays `busArray[2]` / `userArray[2]`.
-- Hard-coded admin credentials.
-- `UpiPay` mixing payment and producer-consumer code.
+| Principle | Evidence | File:lines |
+|---|---|---|
+| SRP | `Admin` reads the console, checks the credentials, applies the business rules and writes in the storage arrays | `Admin.java:6-300` |
+| SRP | `BookingService` also contains user registration, login and the auth menu (nothing to do with booking) | `BookingService.java:40-177` |
+| SRP | `Bus`, its 4 subclasses and `User` print to the console (`show`, `showDetails`, `adminViewAllBus`, `showUser`) | `Bus.java:72-94`, `AcBus.java:21-33`, `User.java:20-26` |
+| SRP | `UpiPay` mixes the payment and the thread synchronisation | `Payment.java:11-65` |
+| OCP | `switch` on the bus type letter: a new bus type means editing `Admin` | `Admin.java:146-167` |
+| OCP | main menu and admin menu are `switch` statements, an option = edit the method | `Admin.java:38-68`, `RedBusApp.java:34-47` |
+| LSP | `Admin extends BookingService` and `RedBusApp extends BookingService` only to reach static fields. `Admin.showMenu()` overrides the *user* menu with the *admin* menu, so an `Admin` cannot be used where a `BookingService` is expected | `Admin.java:6`, `Admin.java:22`, `RedBusApp.java:3` |
+| ISP | `Payment` interface carries a useless constant `String s = "Pending"` | `Payment.java:5-9` |
+| DIP | business code creates concrete classes everywhere: `new AcBus(...)` in `Admin`, `new UpiPay(...)` + two threads in `BookingService`, `new BookingService()` in `RedBusApp` | `Admin.java:149-165`, `BookingService.java:383-385`, `RedBusApp.java:77` |
+
+### A.2 Coupling and cohesion
+
+| Kind | Evidence | File:lines |
+|---|---|---|
+| Common coupling | `public static String userName, password, UserId, Email` and `public static long phoneNum` written by login/register | `BookingService.java:12-13` |
+| Common coupling | `static Bus busArray[]`, `busCount`, `userArray[]`, `userCount` shared by `BookingService`, `Admin` and `RedBusApp` | `BookingService.java:24-29`, `Admin.java:169-170`, `RedBusApp.java:16,20` |
+| Common coupling | mutable static prices `perKmPrice` with public static setters | `AcBus.java:4,34`, `AcSleeper.java:3,32`, `ExpressBus.java:4,34`, `NormalBus.java:4,35` |
+| Content coupling | other classes read/write fields directly: `departureTimeHour` is public, `availableSeatsArray`, `departureDate`, `isBooked`, `seatNo`, `tickets` are package/protected and used from outside | `Bus.java:9-15`, `Seat.java:2-4`, `User.java:8`, `Admin.java:192` |
+| Control coupling | the bus type letter (`'A'..'D'`) decides which class is created | `Admin.java:88,146` |
+| Stamp coupling | the `Bus` constructor receives 12 values, `busType` is passed and then ignored (`this.busType=type`) | `Bus.java:20-21`, `AcBus.java:11` |
+| Logical cohesion | `Admin` groups all admin actions + input parsing + date parsing in one class | `Admin.java` |
+| Temporal cohesion | `RedBusApp` static initializer fills the static arrays of another class at class loading | `RedBusApp.java:5-21` |
+
+### A.3 Code smells
+
+| Smell | Evidence | File:lines |
+|---|---|---|
+| Duplicated code | `calculateFare` and `adminViewAllBus` are copied in the 4 subclasses | `AcBus.java:14-33`, `AcSleeper.java:12-31`, `ExpressBus.java:14-33`, `NormalBus.java:15-34` |
+| Duplicated code | the date input loop is copied in add and update | `Admin.java:97-117`, `Admin.java:224-243` |
+| Long method | `addNewBusRoute` 104 lines, `updateBus` 74 lines, `showMenu` 49 lines | `Admin.java:71-174`, `199-272`, `22-70` |
+| Long parameter list | 12 parameter constructors in `Bus` and all subclasses | `Bus.java:20` |
+| Primitive obsession | bus types and states are `String` / `char` | `AcBus.java:5`, `Admin.java:88` |
+| Magic numbers | prices `3`, `4.5`, `2`, `1.5`, array sizes `2` | bus subclasses line 3-4, `BookingService.java:24,29` |
+| Data class / dead code | `User` setters never used, `Seat.getSeatNumber()` package-private | `User.java:34-40` |
+| Speculative generality | `BusException` declared and caught but never thrown | `Admin.java:51,58,199,273` |
+| Threads started in constructors | `start()` in the constructor leaks `this` | `ProdConsumProb.java:6,25` |
+
+### A.4 Bugs found and what happened to them
+
+During the refactoring the behaviour had to stay the same, so these bugs were first kept and listed here. They were fixed at the end, three of them with TDD (a failing test first, then the fix).
+
+| # | Bug | File:lines | Status |
+|---|---|---|---|
+| 1 | Registration: an extra `sc.nextLine()` eats the first line typed for the username | `BookingService.java:102` | fixed with TDD (commits "Red" / "Green") |
+| 2 | Updating a bus puts the available seats back to the total, even if tickets were booked | `Admin.java:263` | fixed with TDD (commits "Red" / "Green") |
+| 3 | Admin menu crashes with `InputMismatchException` if the input is not a number | `Admin.java:36` | fixed by `ConsoleMenu` (reads the choice safely) |
+| 4 | Deleting a bus that is not the last one leaves a `null` slot, the last bus becomes invisible | `Admin.java:288-289` | gone with the repository (a list) |
+| 5 | Payment threads run at the same time as the ticket printing, messages get mixed | `BookingService.java:383-385` | fixed by `UpiPayment` (waits for the threads) |
+| 6 | Typos in messages: "Enter Hour (0-59)" for minutes, "Recieved", "Cannot add new busArray[i]" | `Admin.java:121`, bus subclasses | fixed, baseline recorded again |
+| 7 | Cancelling the first of two tickets leaves an empty slot in `User.tickets`: "your bookings" says (1) but shows nothing, and the next booking overwrites the second ticket | `BookingService.java:661-662`, `User.java:46-52` | fixed with TDD (`User.removeTicket`, commits "Red" / "Green") |
 
 ---
 
