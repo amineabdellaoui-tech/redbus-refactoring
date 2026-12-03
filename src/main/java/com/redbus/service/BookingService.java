@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Scanner;
 import java.time.Clock;
 import com.redbus.ui.ConsoleMenu;
+import com.redbus.model.TicketBuilder;
 
 // Assuming Bus, User, Seat, Passenger, Ticket, BookingStatus, AcBus, AcSleeper, ExpressBus, NormalBus classes exist
 // and have the methods/fields used in BookingService.
@@ -235,18 +236,18 @@ public class BookingService implements CustomerSession {
         }
 
         // 5. Create Ticket
-        Ticket resultTicket = new Ticket(
-                (double) ((int) (Math.random() * 90000) + 10000), // Random Ticket ID
-                currentUser.getUserId(),
-                selectedBus.getBusNo(),
-                selectedSeats,
-                passengers,
-                totalFare,
-                new Date(), // Booking Date
-                selectedBus,
-                BookingStatus.Pending , // Initial status
-                finalTravelDate
-        );
+        Ticket resultTicket = new TicketBuilder()
+                .ticketId((double)((int)(Math.random() * 90000) + 10000))
+                .userId(currentUser.getUserId())
+                .busNo(selectedBus.getBusNo())
+                .seats(selectedSeats)
+                .passengers(passengers)
+                .totalFare(totalFare)
+                .bookingDate(new Date())
+                .bus(selectedBus)
+                .status(BookingStatus.Pending)
+                .travelDate(finalTravelDate)
+                .build();
 
         // 6. Handle Ticket Display/Download
         resultTicket.showTicket();
