@@ -20,8 +20,8 @@ public class TicketExporter {
             writer.println("Ticket ID: " + String.format("%.0f", t.getTicketId()));
             writer.println("Bus: " + t.getBusNo() + " (" + bus.getBusType() + ")");
             writer.println("Route: " + bus.getSource() + " -> " + bus.getDestination());
-            writer.println("Travel Date : " + t.travelDate);
-            writer.println("Departure Time: " + new SimpleDateFormat("HH:mm").format(t.travelDate));
+            writer.println("Travel Date : " + t.getTravelDate());
+            writer.println("Departure Time: " + new SimpleDateFormat("HH:mm").format(t.getTravelDate()));
             writer.println("Passengers: " + passengers.length + " | Total Fare: Rs. " + String.format("%.2f", t.getTotalFare()));
             writer.println("Booking Status: " + t.getStatus());
             writer.println("--------------------------");

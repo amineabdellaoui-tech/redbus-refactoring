@@ -465,9 +465,9 @@ public class BookingService implements CustomerSession {
 
             if(t != null && t.getTicketId() == cancelTicketId) {
                 System.out.println("Found Ticket ID: " + t.getTicketId());
-                System.out.println("Scheduled Travel Date: " + t.travelDate);
+                System.out.println("Scheduled Travel Date: " + t.getTravelDate());
 
-                if(ticketCancelable(t.travelDate)) {
+                if(ticketCancelable(t.getTravelDate())) {
                     System.out.println("Your Ticket Will be canceled...");
 
                     // Unbook seats
