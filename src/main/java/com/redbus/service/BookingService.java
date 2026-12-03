@@ -34,6 +34,8 @@ public class BookingService implements CustomerSession {
 
     private final List<BookingObserver> observers = new ArrayList<>();
 
+    private final BusSearchService busSearchService;
+
     public BookingService(BusRepository busRepository) {
         this(busRepository, DEFAULT_INPUT, Clock.systemDefaultZone());
     }
@@ -47,6 +49,7 @@ public class BookingService implements CustomerSession {
         this.busRepository = busRepository;
         this.sc = sc;
         this.clock = clock;
+        this.busSearchService = new BusSearchService(busRepository);
     }
 
     @Override
@@ -67,36 +70,7 @@ public class BookingService implements CustomerSession {
     // --- Bus Search Methods ---
 
     public void searchBus(String source, String destination, Date storedDate) {
-        searchedBuses = new ArrayList<>(); // Start every search with an empty result list
-
-        // Input validation for search terms
-        if (!InputValidator.validateNotEmpty(source, "Source")
-                || !InputValidator.validateNotEmpty(destination, "Destination")) {
-            System.out.println("Bus search aborted.");
-            return;
-        }
-
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-        // Only the date part of the bus departure is needed for matching
-        String dateToMatch = formatter.format(storedDate);
-
-        System.out.println("\n--- Searching for: " + source + " to " + destination + " on " + dateToMatch + " ---");
-
-        for (Bus currentBus : busRepository.findAll()) {
-
-            // Check Source, Destination, and Date
-            if (currentBus.getSource().toLowerCase().equals(source.toLowerCase()) &&
-                    currentBus.getDestination().toLowerCase().equals(destination.toLowerCase())) {
-
-                String busDateString = formatter.format(currentBus.getDepartureDate());
-
-                if (busDateString.equals(dateToMatch)) {
-                    searchedBuses.add(currentBus);
-                    System.out.print(searchedBuses.size() + ". "); // Prepend index for user selection
-                    currentBus.show();
-                }
-            }
-        }
+        searchedBuses = busSearchService.searchBuses(source, destination, storedDate);
     }
 
     // --- Seat Selection Helper Methods ---
