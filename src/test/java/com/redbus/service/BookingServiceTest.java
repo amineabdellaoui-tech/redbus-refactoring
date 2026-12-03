@@ -2,18 +2,13 @@ package com.redbus.service;
 
 
 
-import com.redbus.model.BookingStatus;
-import com.redbus.model.Ticket;
-import com.redbus.model.User;
+import com.redbus.model.*;
 
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import com.redbus.model.Bus;
-import com.redbus.model.BusBuilder;
-import com.redbus.model.BusType;
 import com.redbus.repository.InMemoryBusRepository;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +23,8 @@ import java.util.Date;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class BookingServiceTest {
 
@@ -170,4 +167,86 @@ class BookingServiceTest {
         assertEquals(0, user.getTicketCount());
         assertEquals(null, notifiedTicket.get());
     }
+
+
+    @Test
+    void shouldRollbackSeatSelectionWhenAgeInputIsInvalid() {
+        String input = "1\n1\nabc\n";
+
+        BookingService service = new BookingService(
+                new InMemoryBusRepository(2),
+                new Scanner(input),
+                Clock.fixed(NOW, ZoneOffset.UTC)
+        );
+
+        User user = new User(
+                "housam", "password", "user1",
+                "housam@example.com", 123456789L
+        );
+
+        service.currentUser = user;
+
+        Bus bus = createBus(15, 0);
+
+        service.selectSeats(bus, TRAVEL_DAY);
+
+        assertFalse(bus.getSeats()[0].isBooked());
+        assertEquals(0, user.getTicketCount());
+    }
+
+    @Test
+    void shouldAskAgainWhenPassengerNameIsEmpty() {
+        String input = "1\n1\n20\n\nM\n20\nHousam\nM\ny\n1\nhousam@bank\nn\n";
+        BookingService service = new BookingService(
+                new InMemoryBusRepository(2),
+                new Scanner(input),
+                Clock.fixed(NOW, ZoneOffset.UTC)
+        );
+
+        User user = new User(
+                "housam", "password", "user1",
+                "housam@example.com", 123456789L
+        );
+
+        service.currentUser = user;
+
+        service.selectSeats(createBus(15, 0), TRAVEL_DAY);
+
+        assertEquals(1, user.getTicketCount());
+
+        Passenger passenger = user.getTickets()[0].getPassengers()[0];
+
+        assertEquals("Housam", passenger.getName());
+        assertEquals(20, passenger.getAge());
+        assertEquals(Gender.M, passenger.getGender());
+
+
+    }
+
+    @Test
+    void shouldAskAgainWhenPassengerGenderIsInvalid() {
+        String input = "1\n1\n20\nHousam\nX\n20\nHousam\nM\ny\n1\nhousam@bank\nn\n";
+        BookingService service = new BookingService(
+                new InMemoryBusRepository(2),
+                new Scanner(input),
+                Clock.fixed(NOW, ZoneOffset.UTC)
+        );
+
+        User user = new User(
+                "housam", "password", "user1",
+                "housam@example.com", 123456789L
+        );
+
+        service.currentUser = user;
+
+        service.selectSeats(createBus(15, 0), TRAVEL_DAY);
+
+        assertEquals(1, user.getTicketCount());
+
+        Passenger passenger = user.getTickets()[0].getPassengers()[0];
+
+        assertEquals("Housam", passenger.getName());
+        assertEquals(Gender.M, passenger.getGender());
+    }
+
 }
