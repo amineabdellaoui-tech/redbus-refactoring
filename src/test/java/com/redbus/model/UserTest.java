@@ -68,6 +68,16 @@ class UserTest {
         assertSame(third, user.getTickets()[1]);
     }
 
+    @Test
+    void changingTheReturnedArrayDoesNotChangeTheUser() {
+        Ticket first = ticket(1);
+        user.addTicket(first);
+
+        user.getTickets()[0] = null;
+
+        assertSame(first, user.getTickets()[0]);
+    }
+
     private Ticket ticket(double id) {
         Seat[] seats = {new Seat(1, "Express")};
         Passenger[] passengers = {new Passenger(20, "Amine", "M")};

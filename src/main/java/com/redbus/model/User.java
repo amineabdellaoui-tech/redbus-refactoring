@@ -30,12 +30,9 @@ public class User {
         return ticketCount;
     }
 
-    public void setTicketCount(int ticketCount) {
-        this.ticketCount = ticketCount;
-    }
-
+    // copy, so nobody can change the user's tickets from outside
     public Ticket[] getTickets() {
-        return tickets;
+        return tickets.clone();
     }
 
     public void addTicket(Ticket t) {
