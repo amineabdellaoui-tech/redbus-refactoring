@@ -20,6 +20,6 @@ public class AdminBusPrinter extends BusPrinter {
     @Override
     protected String footer(Bus bus) {
         return "\nPer Seat Ticket Price: " + bus.calculateFare(1)
-                + "\tTotal Amount Recieved for today's collection: " + bus.calculateFare(bus.getBookedSeats());
+                + "\tTotal Amount Received for today's collection: " + bus.calculateFare(bus.getBookedSeats());
     }
 }

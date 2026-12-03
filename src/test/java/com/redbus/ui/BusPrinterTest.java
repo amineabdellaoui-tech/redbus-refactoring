@@ -34,7 +34,7 @@ class BusPrinterTest {
 
         assertEquals("Bus No: KA02 Driver : Driver KA02\tBus Type: Express\tSource: Pune\tDestination: Goa"
                 + "\n\tDeparture Time: 21 : 45\tBooked Seats: 2\tAvailable Seats: 6\tTotal Seats: 8"
-                + "\nPer Seat Ticket Price: 920.0\tTotal Amount Recieved for today's collection: 1840.0",
+                + "\nPer Seat Ticket Price: 920.0\tTotal Amount Received for today's collection: 1840.0",
                 new AdminBusPrinter().format(bus));
     }
 }

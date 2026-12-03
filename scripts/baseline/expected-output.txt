@@ -19,7 +19,7 @@ Enter your choice:
 --- View All Buses (Total: 1) ---
 Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
 	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
-Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 450.0	Total Amount Received for today's collection: 0.0
 
 --- Admin Dashboard ---
 1. Add New Bus Route
@@ -37,7 +37,7 @@ Enter a date in the format DD/MM/YYYY (e.g., 31/12/2025):
 
 Valid date entered!
 Enter Departure Time (e.g., 10:00 AM): Enter Hour (0-23)
-Enter Hour (0-59)
+Enter Minute (0-59)
 Enter Total Seat Capacity (e.g., 30): Enter Km: 
 SUCCESS: New Bus Route Added!
 
@@ -48,7 +48,7 @@ SUCCESS: New Bus Route Added!
 4. Update Bus
 5. delete Bus
 6. Logout (Return to Main Menu)
-Enter your choice: Bus list is full (Maximum 2 buses allowed as per system constraint). Cannot add new busArray[i].
+Enter your choice: Bus list is full (Maximum 2 buses allowed as per system constraint). Cannot add a new bus.
 
 --- Admin Dashboard ---
 1. Add New Bus Route
@@ -61,10 +61,10 @@ Enter your choice:
 --- View All Buses (Total: 2) ---
 Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
 	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
-Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 450.0	Total Amount Received for today's collection: 0.0
 Bus No: KA01 Driver : Ravi Kumar	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
 	Departure Time: 22 : 15	Booked Seats: 0	Available Seats: 6	Total Seats: 6
-Per Seat Ticket Price: 2025.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 2025.0	Total Amount Received for today's collection: 0.0
 
 --- Admin Dashboard ---
 1. Add New Bus Route
@@ -77,10 +77,10 @@ Enter your choice:
 --- View All Buses (Total: 2) ---
 Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
 	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
-Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 450.0	Total Amount Received for today's collection: 0.0
 Bus No: KA01 Driver : Ravi Kumar	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
 	Departure Time: 22 : 15	Booked Seats: 0	Available Seats: 6	Total Seats: 6
-Per Seat Ticket Price: 2025.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 2025.0	Total Amount Received for today's collection: 0.0
 Enter Bus id You want to update
 Are you sure you want to update this below bus? Y/N
 Bus No: KA01	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
@@ -106,10 +106,10 @@ Enter your choice:
 --- View All Buses (Total: 2) ---
 Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
 	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
-Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 450.0	Total Amount Received for today's collection: 0.0
 Bus No: KA01 Driver : Ravi K	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
 	Departure Time: 21 : 45	Booked Seats: 0	Available Seats: 6	Total Seats: 6
-Per Seat Ticket Price: 2070.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 2070.0	Total Amount Received for today's collection: 0.0
 Enter Bus id You want to update
 
 --- Admin Dashboard ---
@@ -123,10 +123,10 @@ Enter your choice:
 --- View All Buses (Total: 2) ---
 Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
 	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
-Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 450.0	Total Amount Received for today's collection: 0.0
 Bus No: KA01 Driver : Ravi K	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
 	Departure Time: 21 : 45	Booked Seats: 0	Available Seats: 6	Total Seats: 6
-Per Seat Ticket Price: 2070.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 2070.0	Total Amount Received for today's collection: 0.0
 Enter Bus id You want to delete
 Are you sure you want to delete this below bus? Y/N
 Bus No: KA01	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
@@ -144,10 +144,10 @@ Enter your choice:
 --- View All Buses (Total: 2) ---
 Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
 	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
-Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 450.0	Total Amount Received for today's collection: 0.0
 Bus No: KA01 Driver : Ravi K	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
 	Departure Time: 21 : 45	Booked Seats: 0	Available Seats: 6	Total Seats: 6
-Per Seat Ticket Price: 2070.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 2070.0	Total Amount Received for today's collection: 0.0
 Enter Bus id You want to delete
 Are you sure you want to delete this below bus? Y/N
 Bus No: KA01	Bus Type: Ac Sleeper	Source: Pune	Destination: Goa
@@ -169,7 +169,7 @@ Enter a date in the format DD/MM/YYYY (e.g., 31/12/2025):
 
 Valid date entered!
 Enter Departure Time (e.g., 10:00 AM): Enter Hour (0-23)
-Enter Hour (0-59)
+Enter Minute (0-59)
 Enter Total Seat Capacity (e.g., 30): Enter Km: 
 SUCCESS: New Bus Route Added!
 
@@ -184,10 +184,10 @@ Enter your choice:
 --- View All Buses (Total: 2) ---
 Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
 	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
-Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 450.0	Total Amount Received for today's collection: 0.0
 Bus No: KA02 Driver : Sanjay	Bus Type: Express	Source: Pune	Destination: Goa
 	Departure Time: 21 : 45	Booked Seats: 0	Available Seats: 8	Total Seats: 8
-Per Seat Ticket Price: 920.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 920.0	Total Amount Received for today's collection: 0.0
 
 --- Admin Dashboard ---
 1. Add New Bus Route
@@ -560,10 +560,10 @@ Enter your choice:
 --- View All Buses (Total: 2) ---
 Bus No: 123 Driver : Magan	Bus Type: Normal	Source: a	Destination: b
 	Departure Time: 10 : 30	Booked Seats: 0	Available Seats: 30	Total Seats: 30
-Per Seat Ticket Price: 450.0	Total Amount Recieved for today's collection: 0.0
+Per Seat Ticket Price: 450.0	Total Amount Received for today's collection: 0.0
 Bus No: KA02 Driver : Sanjay	Bus Type: Express	Source: Pune	Destination: Goa
 	Departure Time: 21 : 45	Booked Seats: 2	Available Seats: 6	Total Seats: 8
-Per Seat Ticket Price: 920.0	Total Amount Recieved for today's collection: 1840.0
+Per Seat Ticket Price: 920.0	Total Amount Received for today's collection: 1840.0
 
 --- Admin Dashboard ---
 1. Add New Bus Route

@@ -24,9 +24,8 @@ public class AddBusScreen implements MenuCommand {
     @Override
     public void execute() {
         if (!admin.canAddBus()) {
-            // original message kept
             System.out.println("Bus list is full (Maximum " + admin.maxBuses()
-                    + " buses allowed as per system constraint). Cannot add new busArray[i].");
+                    + " buses allowed as per system constraint). Cannot add a new bus.");
             return;
         }
         System.out.println("\n--- Add New Bus Route ---");
@@ -48,7 +47,7 @@ public class AddBusScreen implements MenuCommand {
         System.out.print("Enter Departure Time (e.g., 10:00 AM): ");
         System.out.println("Enter Hour (0-23)");
         int hour = in.nextInt();
-        System.out.println("Enter Hour (0-59)");
+        System.out.println("Enter Minute (0-59)");
         int min = in.nextInt();
         int totalSeats = 0;
         System.out.print("Enter Total Seat Capacity (e.g., 30): ");
