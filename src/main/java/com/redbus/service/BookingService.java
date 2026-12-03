@@ -134,6 +134,8 @@ public class BookingService implements CustomerSession {
         return selectedSeats;
     }
 
+
+
     private Passenger[] processPassengerDetails(int numTickets) {
         Passenger[] passengers = new Passenger[numTickets];
 
@@ -149,7 +151,7 @@ public class BookingService implements CustomerSession {
                 return null;
             }
             age = sc.nextInt();
-            sc.nextLine(); // Consume newline
+            sc.nextLine();
 
             // Name Input
             System.out.print("Enter Name of " + (i + 1) + " Passenger: ");
@@ -157,21 +159,28 @@ public class BookingService implements CustomerSession {
 
             // Gender Input
             System.out.print("Enter Gender (M/F/O) of " + (i + 1) + " Passenger: ");
-            gender = sc.nextLine().toUpperCase();
+            gender = sc.nextLine().trim().toUpperCase();
 
             // Validation for Name and Gender
             if (!validateNotEmpty(name, "Passenger Name")) {
-                i--; continue; // Redo this passenger entry
-            }
-            if (!gender.equals("M") && !gender.equals("F") && !gender.equals("O")) {
-                System.out.println("Invalid gender. Please use M, F, or O.");
-                i--; continue; // Redo this passenger entry
+                i--;
+                continue;
             }
 
-            passengers[i] = new Passenger(age, name, gender);
+            if (!gender.equals("M") && !gender.equals("F") && !gender.equals("O")) {
+                System.out.println("Invalid gender. Please use M, F, or O.");
+                i--;
+                continue;
+            }
+
+            Gender passengerGender = Gender.valueOf(gender);
+
+            passengers[i] = new Passenger(age, name, passengerGender);
         }
+
         return passengers;
     }
+
 
     // --- Seat Selection and Booking Method (Split into helpers) ---
 
