@@ -12,7 +12,7 @@ The goal is to improve the design (SOLID, coupling/cohesion, design patterns) **
 | Part | Owner | Scope | Branch |
 |---|---|---|---|
 | A | Amine Abdellaoui | bus fleet, administration, user accounts, payment | `amine/admin` |
-| B | Housam | bus search, booking, cancellation, tickets | `housam/booking` |
+| B | Housam El Gouina | bus search, booking, cancellation, tickets | `housam/booking` |
 
 Each finished step is merged into `refactoring` only when the characterization test prints `OK`.
 
