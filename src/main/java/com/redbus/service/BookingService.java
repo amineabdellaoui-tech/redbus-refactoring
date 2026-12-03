@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Scanner;
+import java.time.Clock;
+import com.redbus.ui.ConsoleMenu;
 
 // Assuming Bus, User, Seat, Passenger, Ticket, BookingStatus, AcBus, AcSleeper, ExpressBus, NormalBus classes exist
 // and have the methods/fields used in BookingService.
@@ -19,6 +21,7 @@ public class BookingService implements CustomerSession {
     // on the same stream would steal each other's buffered input.
     private static final Scanner DEFAULT_INPUT = new Scanner(System.in);
     private final Scanner sc;
+    private final Clock clock;
 
     private static final long MILLIS_PER_MINUTE = 60 * 1000;
     private static final long MILLIS_PER_HOUR = 60 * MILLIS_PER_MINUTE;
@@ -29,14 +32,21 @@ public class BookingService implements CustomerSession {
     User currentUser;
     private final BusRepository busRepository;
 
+    private final List<BookingObserver> observers = new ArrayList<>();
+
     public BookingService(BusRepository busRepository) {
-        this(busRepository, DEFAULT_INPUT);
+        this(busRepository, DEFAULT_INPUT, Clock.systemDefaultZone());
     }
 
-    // The input is injected, so a test can give the service a fake keyboard.
+    // The input and clock are injectable for deterministic tests.
     public BookingService(BusRepository busRepository, Scanner sc) {
+        this(busRepository, sc, Clock.systemDefaultZone());
+    }
+
+    public BookingService(BusRepository busRepository, Scanner sc, Clock clock) {
         this.busRepository = busRepository;
         this.sc = sc;
+        this.clock = clock;
     }
 
     @Override
@@ -258,6 +268,11 @@ public class BookingService implements CustomerSession {
 
         // 6. Handle Ticket Display/Download
         resultTicket.showTicket();
+
+        if (resultTicket.getStatus() == BookingStatus.Confirmed) {
+            notifyBookingConfirmed(resultTicket);
+        }
+
         handleTicketDownload(resultTicket);
 
         // 7. Finalize Booking
@@ -313,7 +328,7 @@ public class BookingService implements CustomerSession {
         // 1. Combine the stored date and bus time
         Date finalTravelDate = createFinalTravelDate(selectedBus, storedDate);
 
-        Date currentDate = new Date();
+        Date currentDate = Date.from(clock.instant());
 
         // 2. Calculate the difference: Final Travel Time - Current Time
         long diffInMillis = finalTravelDate.getTime() - currentDate.getTime();
@@ -338,7 +353,7 @@ public class BookingService implements CustomerSession {
 
     public boolean ticketCancelable(Date travelDate) {
 
-        Date currentDate = new Date();
+        Date currentDate = Date.from(clock.instant());
 
         long diffInMillis = travelDate.getTime() - currentDate.getTime();
 
@@ -357,25 +372,7 @@ public class BookingService implements CustomerSession {
 
     // --- Menu Methods (Main logic separated into helpers) ---
 
-    private int getUserMenuChoice() {
-        while (true) {
-            System.out.println("\n--- User Menu ---");
-            System.out.println("1. Search & Book a Bus");
-            System.out.println("2. View My Booking Details");
-            System.out.println("3. Cancel Booking");
-            System.out.println("4. Logout (Return to Main Menu)");
-            System.out.print("Enter your choice: ");
 
-            if (!sc.hasNextInt()) {
-                System.out.println("Invalid input. Please enter a number.");
-                sc.next();
-                continue;
-            }
-            int choice = sc.nextInt();
-            sc.nextLine(); // Consume newline
-            return choice;
-        }
-    }
 
     private Date promptAndParseDate() {
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
@@ -524,31 +521,58 @@ public class BookingService implements CustomerSession {
 
     public void showMenu() {
         System.out.println("\n--- User Logged In ---");
-        while (true) {
-            int userChoice = getUserMenuChoice();
 
-            switch (userChoice) {
-                case 1:
-                    handleSearchAndBooking();
-                    break;
-                case 2:
-                    if (currentUser != null) {
-                        currentUser.viewBookings();
-                    }
-                    break;
-                case 3:
-                    if (currentUser != null) {
-                        handleCancellationLogic();
-                    }
-                    break;
-                case 4:
-                    System.out.println("Logging out...");
-                    currentUser = null;
-                    return;
-                default:
-                    System.out.println("Invalid choice. Please try again.");
-                    break;
-            }
+        new ConsoleMenu(
+                sc,
+                () -> System.out.println("\n--- User Menu ---"),
+                "Invalid choice. Please try again."
+        )
+                .option(
+                        1,
+                        "Search & Book a Bus",
+                        this::handleSearchAndBooking
+                )
+                .option(
+                        2,
+                        "View My Booking Details",
+                        () -> {
+                            if (currentUser != null) {
+                                currentUser.viewBookings();
+                            }
+                        }
+                )
+                .option(
+                        3,
+                        "Cancel Booking",
+                        () -> {
+                            if (currentUser != null) {
+                                handleCancellationLogic();
+                            }
+                        }
+                )
+                .exitOption(
+                        4,
+                        "Logout (Return to Main Menu)",
+                        () -> {
+                            System.out.println("Logging out...");
+                            currentUser = null;
+                        }
+                )
+                .run();
+    }
+
+
+    public void addObserver(BookingObserver observer) {
+        observers.add(observer);
+    }
+
+    public void removeObserver(BookingObserver observer) {
+        observers.remove(observer);
+    }
+
+    private void notifyBookingConfirmed(Ticket ticket) {
+        for (BookingObserver observer : new ArrayList<>(observers)) {
+            observer.onBookingConfirmed(ticket);
         }
     }
 }
