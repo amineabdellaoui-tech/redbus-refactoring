@@ -112,47 +112,10 @@ public class BookingService implements CustomerSession {
 
 
     private Passenger[] processPassengerDetails(int numTickets) {
-        Passenger[] passengers = new Passenger[numTickets];
+        PassengerInputService passengerInputService =
+                new PassengerInputService(sc);
 
-        for (int i = 0; i < numTickets; i++) {
-            int age;
-            String gender, name;
-
-            // Age Input
-            System.out.print("Enter Age of " + (i + 1) + " Passenger: ");
-            if (!sc.hasNextInt()) {
-                System.out.println("Invalid age input. Aborting passenger entry.");
-                sc.next();
-                return null;
-            }
-            age = sc.nextInt();
-            sc.nextLine();
-
-            // Name Input
-            System.out.print("Enter Name of " + (i + 1) + " Passenger: ");
-            name = sc.nextLine();
-
-            // Gender Input
-            System.out.print("Enter Gender (M/F/O) of " + (i + 1) + " Passenger: ");
-            gender = sc.nextLine().trim().toUpperCase();
-
-            // Validation for Name and Gender
-            if (!InputValidator.validateNotEmpty(name, "Passenger Name")) {
-                i--;
-                continue;
-            }
-            if (!gender.equals("M") && !gender.equals("F") && !gender.equals("O")) {
-                System.out.println("Invalid gender. Please use M, F, or O.");
-                i--;
-                continue;
-            }
-
-            Gender passengerGender = Gender.valueOf(gender);
-
-            passengers[i] = new Passenger(age, name, passengerGender);
-        }
-
-        return passengers;
+        return passengerInputService.collectPassengerDetails(numTickets);
     }
 
 
