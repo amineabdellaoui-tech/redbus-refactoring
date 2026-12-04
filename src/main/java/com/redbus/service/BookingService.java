@@ -2,8 +2,6 @@ package com.redbus.service;
 
 import com.redbus.model.*;
 import com.redbus.repository.BusRepository;
-import com.redbus.payment.PaymentMethod;
-import com.redbus.payment.UpiPayment;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -22,7 +20,6 @@ public class BookingService implements CustomerSession {
     // on the same stream would steal each other's buffered input.
     private static final Scanner DEFAULT_INPUT = new Scanner(System.in);
     private final Scanner sc;
-    private final Clock clock;
 
     private static final long MILLIS_PER_MINUTE = 60 * 1000;
     private static final long MILLIS_PER_HOUR = 60 * MILLIS_PER_MINUTE;
@@ -31,28 +28,52 @@ public class BookingService implements CustomerSession {
 
     private List<Bus> searchedBuses = new ArrayList<>();
     User currentUser;
-    private final BusRepository busRepository;
+
 
     private final List<BookingObserver> observers = new ArrayList<>();
 
     private final BusSearchService busSearchService;
+    private final SeatSelectionService seatSelectionService;
+    private final PassengerInputService passengerInputService;
+    private final PaymentService paymentService;
+    private final BookingTimeValidator bookingTimeValidator;
 
     public BookingService(BusRepository busRepository) {
         this(busRepository, DEFAULT_INPUT, Clock.systemDefaultZone());
     }
 
-    // The input and clock are injectable for deterministic tests.
     public BookingService(BusRepository busRepository, Scanner sc) {
         this(busRepository, sc, Clock.systemDefaultZone());
     }
 
+    // Compatibility constructor used by existing tests.
     public BookingService(BusRepository busRepository, Scanner sc, Clock clock) {
-        this.busRepository = busRepository;
-        this.sc = sc;
-        this.clock = clock;
-        this.busSearchService = new BusSearchService(busRepository);
+        this(
+                new BusSearchService(busRepository),
+                new SeatSelectionService(sc),
+                new PassengerInputService(sc),
+                new PaymentService(sc),
+                new BookingTimeValidator(clock),
+                sc
+        );
     }
 
+    // Constructor used by BookingFacade through dependency injection.
+    public BookingService(
+            BusSearchService busSearchService,
+            SeatSelectionService seatSelectionService,
+            PassengerInputService passengerInputService,
+            PaymentService paymentService,
+            BookingTimeValidator bookingTimeValidator,
+            Scanner sc
+    ) {
+        this.busSearchService = busSearchService;
+        this.seatSelectionService = seatSelectionService;
+        this.passengerInputService = passengerInputService;
+        this.paymentService = paymentService;
+        this.bookingTimeValidator = bookingTimeValidator;
+        this.sc = sc;
+    }
     @Override
     public void openSession(User user) {
         currentUser = user;
@@ -77,18 +98,12 @@ public class BookingService implements CustomerSession {
     // --- Seat Selection Helper Methods ---
 
     private Seat[] processSeatSelection(Bus selectedBus, int numTickets) {
-        SeatSelectionService seatSelectionService =
-                new SeatSelectionService(sc);
-
         return seatSelectionService.selectSeats(selectedBus, numTickets);
     }
 
 
 
     private Passenger[] processPassengerDetails(int numTickets) {
-        PassengerInputService passengerInputService =
-                new PassengerInputService(sc);
-
         return passengerInputService.collectPassengerDetails(numTickets);
     }
 
@@ -147,7 +162,6 @@ public class BookingService implements CustomerSession {
         Character choice = sc.next().charAt(0);
 
         if (choice == 'Y' || choice == 'y') {
-            PaymentService paymentService = new PaymentService(sc);
             paymentService.processPayment(totalFare);
         } else {
             System.out.println("Sorry ticket is not booked");
@@ -227,17 +241,12 @@ public class BookingService implements CustomerSession {
 
     public boolean canBookTicket(Bus selectedBus, Date storedDate) {
         Date finalTravelDate = createFinalTravelDate(selectedBus, storedDate);
-
-        BookingTimeValidator validator = new BookingTimeValidator(clock);
-
-        return validator.canBookTicket(finalTravelDate);
+        return bookingTimeValidator.canBookTicket(finalTravelDate);
     }
 
 
     public boolean ticketCancelable(Date travelDate) {
-        BookingTimeValidator validator = new BookingTimeValidator(clock);
-
-        return validator.ticketCancelable(travelDate);
+        return bookingTimeValidator.ticketCancelable(travelDate);
     }
 
     // --- Menu Methods (Main logic separated into helpers) ---
