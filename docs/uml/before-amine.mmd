@@ -1,0 +1,119 @@
+classDiagram
+    direction TB
+    class BookingService {
+        +static String userName, password, UserId, Email
+        +static long phoneNum
+        +static Scanner sc
+        ~static Bus[] busArray
+        ~static int busCount
+        ~static User[] userArray
+        ~static int userCount
+        +userLogin()
+        +userRegister()
+        +handleUser()
+        +searchBus() ...
+        +selectSeats() ...
+        +showMenu()
+    }
+    class Admin {
+        -static String adminUserName = "admin"
+        -static String adminPass = "admin"
+        ~static Scanner sc
+        +verifyCredentials()
+        +showMenu()
+        +addNewBusRoute()
+        +viewAllBuses()
+        +viewAllBookings()
+        +updateBus()
+        +deleteBus()
+    }
+    class RedBusApp {
+        -static Scanner sc
+        -static initializeData()
+        +startApplication()
+        +main()
+    }
+    class Bus {
+        <<abstract>>
+        +int departureTimeHour
+        +int departureTimeMin
+        #String busType
+        #int availbleSeats
+        ~Seat[] availableSeatsArray
+        ~Date departureDate
+        +Bus(12 parameters)
+        +setXxx() x8
+        ~abstract adminViewAllBus()
+        +show()
+        +showDetails()
+    }
+    class AcBus {
+        -static double perKmPrice = 3
+        ~static String type
+        ~calculateFare(int)
+        ~adminViewAllBus()
+        +static setPerKmPrice(int)
+    }
+    class AcSleeper {
+        -static double perKmPrice = 4.5
+        ~calculateFare(int)
+        ~adminViewAllBus()
+        +static setPerKmPrice(int)
+    }
+    class ExpressBus {
+        -static double perKmPrice = 2
+        ~calculateFare(int)
+        ~adminViewAllBus()
+        +static setPerKmPrice(int)
+    }
+    class NormalBus {
+        -static double perKmPrice = 1.5
+        ~calculateFare(int)
+        ~adminViewAllBus()
+        +static setPerKmPrice(int)
+    }
+    class Seat {
+        #int seatNo
+        ~boolean isBooked
+    }
+    class User {
+        #Ticket[] tickets
+        +showUser()
+        +setters()
+    }
+    class Payment {
+        <<interface>>
+        String s = "Pending"
+        +pay()
+    }
+    class UpiPay {
+        +pay()
+        ~synchronized put()
+        ~synchronized get()
+    }
+    class UserUpiPay {
+        <<Thread>>
+        start() in constructor
+    }
+    class UserUpiPayResponse {
+        <<Thread>>
+        start() in constructor
+    }
+    BookingService <|-- Admin : extends (only to reach static arrays)
+    BookingService <|-- RedBusApp : extends
+    Bus <|-- AcBus
+    Bus <|-- AcSleeper
+    Bus <|-- ExpressBus
+    Bus <|-- NormalBus
+    Bus o-- Seat
+    User o-- Ticket
+    Payment <|.. UpiPay
+    UserUpiPay --> UpiPay
+    UserUpiPayResponse --> UpiPay
+    BookingService --> UpiPay : new
+    BookingService --> UserUpiPay : new
+    Admin --> AcBus : new (switch)
+    Admin --> AcSleeper : new (switch)
+    Admin --> ExpressBus : new (switch)
+    Admin --> NormalBus : new (switch)
+    RedBusApp --> NormalBus : new

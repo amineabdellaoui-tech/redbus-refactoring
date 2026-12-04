@@ -45,11 +45,9 @@ public class FleetAdminService implements AdminService {
         buses.add(bus);
     }
 
-    // old behaviour: frees all the seats
     @Override
     public void updateBus(Bus bus, BusSchedule schedule) {
         bus.updateSchedule(schedule);
-        bus.resetAvailableSeats();
     }
 
     @Override

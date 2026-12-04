@@ -30,12 +30,9 @@ public class User {
         return ticketCount;
     }
 
-    public void setTicketCount(int ticketCount) {
-        this.ticketCount = ticketCount;
-    }
-
+    // copy, so nobody can change the user's tickets from outside
     public Ticket[] getTickets() {
-        return tickets;
+        return tickets.clone();
     }
 
     public void addTicket(Ticket t) {
@@ -43,6 +40,20 @@ public class User {
             this.tickets[ticketCount++] = t;
         } else {
             System.out.println("Cannot add ticket. User ticket limit reached (2).");
+        }
+    }
+
+    public void removeTicket(Ticket t) {
+        for (int i = 0; i < tickets.length; i++) {
+            if (tickets[i] == t) {
+                // shift the next tickets left so there is no hole
+                for (int j = i; j < ticketCount - 1; j++) {
+                    tickets[j] = tickets[j + 1];
+                }
+                tickets[ticketCount - 1] = null;
+                ticketCount--;
+                return;
+            }
         }
     }
 
