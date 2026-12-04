@@ -20,7 +20,7 @@ public class Ticket {
     private TicketState state;
 
 
-    public Date travelDate;
+    private final Date travelDate;
 
     public Ticket(double ticketId, String userId, String busNo, Seat[] seats, Passenger[] passengers,
                   double totalFare, Date bookingDate, Bus bus, BookingStatus status, Date travelDate) {
@@ -33,7 +33,9 @@ public class Ticket {
         this.bookingDate = bookingDate;
         this.bus = bus;
         this.state = TicketState.of(status);
-        this.travelDate = travelDate;
+        this.travelDate = travelDate == null
+                ? null
+                : new Date(travelDate.getTime());
     }
 
 
@@ -52,6 +54,11 @@ public class Ticket {
     public Passenger[] getPassengers() { return passengers.clone(); }
     public double getTotalFare() { return totalFare; }
     public Date getBookingDate() { return bookingDate; }
+    public Date getTravelDate() {
+        return travelDate == null
+                ? null
+                : new Date(travelDate.getTime());
+    }
 
 
     public void getSummary() {

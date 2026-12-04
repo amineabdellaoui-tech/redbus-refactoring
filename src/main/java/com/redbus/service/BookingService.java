@@ -2,8 +2,6 @@ package com.redbus.service;
 
 import com.redbus.model.*;
 import com.redbus.repository.BusRepository;
-import com.redbus.payment.PaymentMethod;
-import com.redbus.payment.UpiPayment;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -12,6 +10,7 @@ import java.util.List;
 import java.util.Scanner;
 import java.time.Clock;
 import com.redbus.ui.ConsoleMenu;
+import com.redbus.model.TicketBuilder;
 
 // Assuming Bus, User, Seat, Passenger, Ticket, BookingStatus, AcBus, AcSleeper, ExpressBus, NormalBus classes exist
 // and have the methods/fields used in BookingService.
@@ -21,7 +20,6 @@ public class BookingService implements CustomerSession {
     // on the same stream would steal each other's buffered input.
     private static final Scanner DEFAULT_INPUT = new Scanner(System.in);
     private final Scanner sc;
-    private final Clock clock;
 
     private static final long MILLIS_PER_MINUTE = 60 * 1000;
     private static final long MILLIS_PER_HOUR = 60 * MILLIS_PER_MINUTE;
@@ -30,25 +28,52 @@ public class BookingService implements CustomerSession {
 
     private List<Bus> searchedBuses = new ArrayList<>();
     User currentUser;
-    private final BusRepository busRepository;
+
 
     private final List<BookingObserver> observers = new ArrayList<>();
+
+    private final BusSearchService busSearchService;
+    private final SeatSelectionService seatSelectionService;
+    private final PassengerInputService passengerInputService;
+    private final PaymentService paymentService;
+    private final BookingTimeValidator bookingTimeValidator;
 
     public BookingService(BusRepository busRepository) {
         this(busRepository, DEFAULT_INPUT, Clock.systemDefaultZone());
     }
 
-    // The input and clock are injectable for deterministic tests.
     public BookingService(BusRepository busRepository, Scanner sc) {
         this(busRepository, sc, Clock.systemDefaultZone());
     }
 
+    // Compatibility constructor used by existing tests.
     public BookingService(BusRepository busRepository, Scanner sc, Clock clock) {
-        this.busRepository = busRepository;
-        this.sc = sc;
-        this.clock = clock;
+        this(
+                new BusSearchService(busRepository),
+                new SeatSelectionService(sc),
+                new PassengerInputService(sc),
+                new PaymentService(sc),
+                new BookingTimeValidator(clock),
+                sc
+        );
     }
 
+    // Constructor used by BookingFacade through dependency injection.
+    public BookingService(
+            BusSearchService busSearchService,
+            SeatSelectionService seatSelectionService,
+            PassengerInputService passengerInputService,
+            PaymentService paymentService,
+            BookingTimeValidator bookingTimeValidator,
+            Scanner sc
+    ) {
+        this.busSearchService = busSearchService;
+        this.seatSelectionService = seatSelectionService;
+        this.passengerInputService = passengerInputService;
+        this.paymentService = paymentService;
+        this.bookingTimeValidator = bookingTimeValidator;
+        this.sc = sc;
+    }
     @Override
     public void openSession(User user) {
         currentUser = user;
@@ -64,114 +89,24 @@ public class BookingService implements CustomerSession {
         }
         return true;
     }
-
     // --- Bus Search Methods ---
 
     public void searchBus(String source, String destination, Date storedDate) {
-        searchedBuses = new ArrayList<>(); // Start every search with an empty result list
-
-        // Input validation for search terms
-        if (!validateNotEmpty(source, "Source") || !validateNotEmpty(destination, "Destination")) {
-            System.out.println("Bus search aborted.");
-            return;
-        }
-
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-        // Only the date part of the bus departure is needed for matching
-        String dateToMatch = formatter.format(storedDate);
-
-        System.out.println("\n--- Searching for: " + source + " to " + destination + " on " + dateToMatch + " ---");
-
-        for (Bus currentBus : busRepository.findAll()) {
-
-            // Check Source, Destination, and Date
-            if (currentBus.getSource().toLowerCase().equals(source.toLowerCase()) &&
-                    currentBus.getDestination().toLowerCase().equals(destination.toLowerCase())) {
-
-                String busDateString = formatter.format(currentBus.getDepartureDate());
-
-                if (busDateString.equals(dateToMatch)) {
-                    searchedBuses.add(currentBus);
-                    System.out.print(searchedBuses.size() + ". "); // Prepend index for user selection
-                    currentBus.show();
-                }
-            }
-        }
+        searchedBuses = busSearchService.searchBuses(source, destination, storedDate);
     }
 
     // --- Seat Selection Helper Methods ---
 
     private Seat[] processSeatSelection(Bus selectedBus, int numTickets) {
-        Seat[] selectedSeats = new Seat[numTickets];
-        System.out.println("Enter seat numbers one by one:");
-
-        for (int i = 0; i < numTickets; i++) {
-            System.out.print("Seat number " + (i + 1) + ": ");
-            if (!sc.hasNextInt()) {
-                System.out.println("Invalid seat number input. Aborting seat selection.");
-                sc.next();
-                return null; // Return null to indicate failure
-            }
-            int seatNo = sc.nextInt();
-
-            // Input validation for seat number range
-            if (seatNo < 1 || seatNo > selectedBus.getSeats().length) {
-                System.out.println("Invalid seat number: " + seatNo + ". Must be between 1 and " + selectedBus.getSeats().length + ".");
-                i--; // Decrement i to re-enter this seat
-                continue;
-            }
-
-            // Check availability
-            if (!selectedBus.getSeats()[seatNo - 1].isBooked()) {
-                selectedBus.getSeats()[seatNo - 1].setBooked(true); // Mark as booked immediately
-                selectedSeats[i] = new Seat(seatNo, selectedBus.getBusType());
-            } else {
-                System.out.println("Seat " + seatNo + " is already booked. Please select a valid seat number.");
-                i--; // Decrement i to re-enter this seat
-            }
-        }
-        sc.nextLine(); // Consume final newline after seat numbers
-        return selectedSeats;
+        return seatSelectionService.selectSeats(selectedBus, numTickets);
     }
+
+
 
     private Passenger[] processPassengerDetails(int numTickets) {
-        Passenger[] passengers = new Passenger[numTickets];
-
-        for (int i = 0; i < numTickets; i++) {
-            int age;
-            String gender, name;
-
-            // Age Input
-            System.out.print("Enter Age of " + (i + 1) + " Passenger: ");
-            if (!sc.hasNextInt()) {
-                System.out.println("Invalid age input. Aborting passenger entry.");
-                sc.next();
-                return null;
-            }
-            age = sc.nextInt();
-            sc.nextLine(); // Consume newline
-
-            // Name Input
-            System.out.print("Enter Name of " + (i + 1) + " Passenger: ");
-            name = sc.nextLine();
-
-            // Gender Input
-            System.out.print("Enter Gender (M/F/O) of " + (i + 1) + " Passenger: ");
-            gender = sc.nextLine().toUpperCase();
-
-            // Validation for Name and Gender
-            if (!validateNotEmpty(name, "Passenger Name")) {
-                i--; continue; // Redo this passenger entry
-            }
-            if (!gender.equals("M") && !gender.equals("F") && !gender.equals("O")) {
-                System.out.println("Invalid gender. Please use M, F, or O.");
-                i--; continue; // Redo this passenger entry
-            }
-
-            passengers[i] = new Passenger(age, name, gender);
-        }
-        return passengers;
+        return passengerInputService.collectPassengerDetails(numTickets);
     }
+
 
     // --- Seat Selection and Booking Method (Split into helpers) ---
 
@@ -225,46 +160,27 @@ public class BookingService implements CustomerSession {
         Date finalTravelDate = createFinalTravelDate(selectedBus, storedDate);
         System.out.println("Are you sure you want to book this ticket?y/n");
         Character choice = sc.next().charAt(0);
-        if(choice=='Y'||choice=='y'){
-            System.out.println("Choose Payment Option : ");
-            System.out.println("1. Upi Payment");
-            int paymentOption = sc.nextInt();
-            switch (paymentOption) {
-                case 1:
-                    System.out.println("Enter Upi Id");
-                    String upiId=sc.next();
-                    // Payment payment = new UpiPay(totalFare, upiId);
-                    if (upiId.contains("@")) {
-                        PaymentMethod payment = new UpiPayment(upiId);
-                        payment.pay(totalFare);
-                    }else{
-                        System.out.println("Invalid Upi Id");
-                    }
-                    break;
 
-                default:
-                    break;
-            }
-
-
-        }else{
+        if (choice == 'Y' || choice == 'y') {
+            paymentService.processPayment(totalFare);
+        } else {
             System.out.println("Sorry ticket is not booked");
             return;
         }
 
         // 5. Create Ticket
-        Ticket resultTicket = new Ticket(
-                (double) ((int) (Math.random() * 90000) + 10000), // Random Ticket ID
-                currentUser.getUserId(),
-                selectedBus.getBusNo(),
-                selectedSeats,
-                passengers,
-                totalFare,
-                new Date(), // Booking Date
-                selectedBus,
-                BookingStatus.Pending , // Initial status
-                finalTravelDate
-        );
+        Ticket resultTicket = new TicketBuilder()
+                .ticketId((double)((int)(Math.random() * 90000) + 10000))
+                .userId(currentUser.getUserId())
+                .busNo(selectedBus.getBusNo())
+                .seats(selectedSeats)
+                .passengers(passengers)
+                .totalFare(totalFare)
+                .bookingDate(new Date())
+                .bus(selectedBus)
+                .status(BookingStatus.Pending)
+                .travelDate(finalTravelDate)
+                .build();
 
         // 6. Handle Ticket Display/Download
         resultTicket.showTicket();
@@ -324,50 +240,13 @@ public class BookingService implements CustomerSession {
     }
 
     public boolean canBookTicket(Bus selectedBus, Date storedDate) {
-
-        // 1. Combine the stored date and bus time
         Date finalTravelDate = createFinalTravelDate(selectedBus, storedDate);
-
-        Date currentDate = Date.from(clock.instant());
-
-        // 2. Calculate the difference: Final Travel Time - Current Time
-        long diffInMillis = finalTravelDate.getTime() - currentDate.getTime();
-
-        // Calculate difference in hours for display
-        long diffInHours = diffInMillis / MILLIS_PER_HOUR;
-
-        System.out.println("--- Booking Eligibility Check ---");
-        System.out.println("Scheduled Departure: " + finalTravelDate);
-        System.out.println("Current Time:        " + currentDate);
-        System.out.println("Time remaining (hours): " + diffInHours);
-
-        // 3. Check if the difference is strictly greater than 2 hours
-        if (diffInMillis > TWO_HOURS_IN_MILLIS) {
-            System.out.println("Verdict:  BOOKABLE (More than 2 hours to departure)");
-            return true;
-        } else {
-            System.out.println("Verdict:  NOT BOOKABLE (Less than 2 hours or time has passed)");
-            return false;
-        }
+        return bookingTimeValidator.canBookTicket(finalTravelDate);
     }
 
+
     public boolean ticketCancelable(Date travelDate) {
-
-        Date currentDate = Date.from(clock.instant());
-
-        long diffInMillis = travelDate.getTime() - currentDate.getTime();
-
-        long diffInHours = diffInMillis / MILLIS_PER_HOUR;
-
-        System.out.println("Difference in hours (Travel - Current): " + diffInHours);
-
-        if (diffInMillis > FOUR_HOURS_IN_MILLIS) {
-            System.out.println("Status: CANCELABLE (Travel is more than 4 hours in the future)");
-            return true;
-        } else {
-            System.out.println("Status: NOT CANCELABLE (Too close to travel, or travel has passed)");
-            return false;
-        }
+        return bookingTimeValidator.ticketCancelable(travelDate);
     }
 
     // --- Menu Methods (Main logic separated into helpers) ---
@@ -482,9 +361,9 @@ public class BookingService implements CustomerSession {
 
             if(t != null && t.getTicketId() == cancelTicketId) {
                 System.out.println("Found Ticket ID: " + t.getTicketId());
-                System.out.println("Scheduled Travel Date: " + t.travelDate);
+                System.out.println("Scheduled Travel Date: " + t.getTravelDate());
 
-                if(ticketCancelable(t.travelDate)) {
+                if(ticketCancelable(t.getTravelDate())) {
                     System.out.println("Your Ticket Will be canceled...");
 
                     // Unbook seats

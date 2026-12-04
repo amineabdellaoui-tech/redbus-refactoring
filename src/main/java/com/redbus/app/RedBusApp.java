@@ -40,7 +40,7 @@ public class RedBusApp {
         AdminConsole adminConsole = new AdminConsole(in, adminSession, adminService);
 
         AuthService auth = new AuthService(users);
-        BookingFacade booking = new BookingFacade(buses);
+        BookingFacade booking = new BookingFacade(buses, in);
         UserAuthConsole userConsole = new UserAuthConsole(in, auth, booking);
 
         mainMenu(in, adminConsole, userConsole).run();

@@ -80,7 +80,7 @@ class UserTest {
 
     private Ticket ticket(double id) {
         Seat[] seats = {new Seat(1, "Express")};
-        Passenger[] passengers = {new Passenger(20, "Amine", "M")};
+        Passenger[] passengers = {new Passenger(20, "Amine", Gender.M)};
         return new Ticket(id, "U100", bus.getBusNo(), seats, passengers, 920, new Date(), bus,
                 BookingStatus.Confirmed, bus.getDepartureDate());
     }

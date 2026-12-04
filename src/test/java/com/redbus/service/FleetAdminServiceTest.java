@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.redbus.TestData;
 import com.redbus.exception.BusException;
 import com.redbus.model.BookingStatus;
+import com.redbus.model.Gender;
 import com.redbus.model.Bus;
 import com.redbus.model.BusSchedule;
 import com.redbus.model.BusType;
@@ -84,7 +85,7 @@ class FleetAdminServiceTest {
 
     private Ticket ticket(double id, User user) {
         Seat[] seats = {new Seat(1, "Express")};
-        Passenger[] passengers = {new Passenger(20, user.getUserName(), "M")};
+        Passenger[] passengers = {new Passenger(20, user.getUserName(), Gender.M)};
         return new Ticket(id, user.getUserId(), bus.getBusNo(), seats, passengers, 920, new Date(), bus,
                 BookingStatus.Confirmed, bus.getDepartureDate());
     }

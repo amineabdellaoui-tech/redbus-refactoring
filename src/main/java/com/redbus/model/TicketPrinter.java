@@ -23,7 +23,7 @@ public class TicketPrinter {
         out.println("Ticket ID:" + t.getTicketId());
         out.println("Bus: " + bus.getBusNo() + " (" + bus.getBusType() + ")");
         out.println("Route: " + bus.getSource() + " -> " + bus.getDestination());
-        out.println("Date : " + t.travelDate);
+        out.println("Date : " + t.getTravelDate());
         out.println("Passengers: " + passengers.length + " | Total Fare: " + String.format("%.2f", t.getTotalFare()));
         out.println("Booking Status: " + statusBeforeDisplay);
         out.println("--------------------------");
