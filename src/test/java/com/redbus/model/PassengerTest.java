@@ -56,5 +56,6 @@ class PassengerTest {
                 fail("Expected field does not exist: " + fieldName);
             }
         }
+
     }
 }

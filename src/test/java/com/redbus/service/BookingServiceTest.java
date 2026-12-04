@@ -124,6 +124,7 @@ class BookingServiceTest {
 
         Bus bus = createBus(15, 0);
 
+
         service.selectSeats(bus, TRAVEL_DAY);
 
         assertNotNull(notifiedTicket.get());
@@ -192,6 +193,7 @@ class BookingServiceTest {
 
         assertFalse(bus.getSeats()[0].isBooked());
         assertEquals(0, user.getTicketCount());
+
     }
 
     @Test
