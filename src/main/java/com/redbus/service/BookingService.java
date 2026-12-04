@@ -145,29 +145,11 @@ public class BookingService implements CustomerSession {
         Date finalTravelDate = createFinalTravelDate(selectedBus, storedDate);
         System.out.println("Are you sure you want to book this ticket?y/n");
         Character choice = sc.next().charAt(0);
-        if(choice=='Y'||choice=='y'){
-            System.out.println("Choose Payment Option : ");
-            System.out.println("1. Upi Payment");
-            int paymentOption = sc.nextInt();
-            switch (paymentOption) {
-                case 1:
-                    System.out.println("Enter Upi Id");
-                    String upiId=sc.next();
-                    // Payment payment = new UpiPay(totalFare, upiId);
-                    if (upiId.contains("@")) {
-                        PaymentMethod payment = new UpiPayment(upiId);
-                        payment.pay(totalFare);
-                    }else{
-                        System.out.println("Invalid Upi Id");
-                    }
-                    break;
 
-                default:
-                    break;
-            }
-
-
-        }else{
+        if (choice == 'Y' || choice == 'y') {
+            PaymentService paymentService = new PaymentService(sc);
+            paymentService.processPayment(totalFare);
+        } else {
             System.out.println("Sorry ticket is not booked");
             return;
         }
@@ -244,50 +226,18 @@ public class BookingService implements CustomerSession {
     }
 
     public boolean canBookTicket(Bus selectedBus, Date storedDate) {
-
-        // 1. Combine the stored date and bus time
         Date finalTravelDate = createFinalTravelDate(selectedBus, storedDate);
 
-        Date currentDate = Date.from(clock.instant());
+        BookingTimeValidator validator = new BookingTimeValidator(clock);
 
-        // 2. Calculate the difference: Final Travel Time - Current Time
-        long diffInMillis = finalTravelDate.getTime() - currentDate.getTime();
-
-        // Calculate difference in hours for display
-        long diffInHours = diffInMillis / MILLIS_PER_HOUR;
-
-        System.out.println("--- Booking Eligibility Check ---");
-        System.out.println("Scheduled Departure: " + finalTravelDate);
-        System.out.println("Current Time:        " + currentDate);
-        System.out.println("Time remaining (hours): " + diffInHours);
-
-        // 3. Check if the difference is strictly greater than 2 hours
-        if (diffInMillis > TWO_HOURS_IN_MILLIS) {
-            System.out.println("Verdict:  BOOKABLE (More than 2 hours to departure)");
-            return true;
-        } else {
-            System.out.println("Verdict:  NOT BOOKABLE (Less than 2 hours or time has passed)");
-            return false;
-        }
+        return validator.canBookTicket(finalTravelDate);
     }
 
+
     public boolean ticketCancelable(Date travelDate) {
+        BookingTimeValidator validator = new BookingTimeValidator(clock);
 
-        Date currentDate = Date.from(clock.instant());
-
-        long diffInMillis = travelDate.getTime() - currentDate.getTime();
-
-        long diffInHours = diffInMillis / MILLIS_PER_HOUR;
-
-        System.out.println("Difference in hours (Travel - Current): " + diffInHours);
-
-        if (diffInMillis > FOUR_HOURS_IN_MILLIS) {
-            System.out.println("Status: CANCELABLE (Travel is more than 4 hours in the future)");
-            return true;
-        } else {
-            System.out.println("Status: NOT CANCELABLE (Too close to travel, or travel has passed)");
-            return false;
-        }
+        return validator.ticketCancelable(travelDate);
     }
 
     // --- Menu Methods (Main logic separated into helpers) ---
