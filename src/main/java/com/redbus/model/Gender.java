@@ -1,9 +1,7 @@
 
 package com.redbus.model;
 
-/**
- * Represents the possible genders of a passenger.
- */
+// same letters as the old strings: M, F, O
 public enum Gender {
     M,
     F,

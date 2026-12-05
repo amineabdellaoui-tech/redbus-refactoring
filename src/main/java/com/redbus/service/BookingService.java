@@ -12,12 +12,8 @@ import java.time.Clock;
 import com.redbus.ui.ConsoleMenu;
 import com.redbus.model.TicketBuilder;
 
-// Assuming Bus, User, Seat, Passenger, Ticket, BookingStatus, AcBus, AcSleeper, ExpressBus, NormalBus classes exist
-// and have the methods/fields used in BookingService.
-
 public class BookingService implements CustomerSession {
-    // One Scanner on System.in is shared by the whole application: several Scanners
-    // on the same stream would steal each other's buffered input.
+    // one Scanner for the whole app, two Scanners on System.in lose input
     private static final Scanner DEFAULT_INPUT = new Scanner(System.in);
     private final Scanner sc;
 
@@ -28,7 +24,6 @@ public class BookingService implements CustomerSession {
 
     private List<Bus> searchedBuses = new ArrayList<>();
     User currentUser;
-
 
     private final List<BookingObserver> observers = new ArrayList<>();
 
@@ -46,7 +41,7 @@ public class BookingService implements CustomerSession {
         this(busRepository, sc, Clock.systemDefaultZone());
     }
 
-    // Compatibility constructor used by existing tests.
+    // used by the tests
     public BookingService(BusRepository busRepository, Scanner sc, Clock clock) {
         this(
                 new BusSearchService(busRepository),
@@ -58,7 +53,7 @@ public class BookingService implements CustomerSession {
         );
     }
 
-    // Constructor used by BookingFacade through dependency injection.
+    // used by BookingFacade
     public BookingService(
             BusSearchService busSearchService,
             SeatSelectionService seatSelectionService,
@@ -80,8 +75,6 @@ public class BookingService implements CustomerSession {
         showMenu();
     }
 
-    // --- Validation Methods (Cleaner, private) ---
-
     private boolean validateNotEmpty(String input, String fieldName) {
         if (input == null || input.trim().isEmpty()) {
             System.out.println("ERROR: " + fieldName + " cannot be empty.");
@@ -89,26 +82,18 @@ public class BookingService implements CustomerSession {
         }
         return true;
     }
-    // --- Bus Search Methods ---
 
     public void searchBus(String source, String destination, Date storedDate) {
         searchedBuses = busSearchService.searchBuses(source, destination, storedDate);
     }
 
-    // --- Seat Selection Helper Methods ---
-
     private Seat[] processSeatSelection(Bus selectedBus, int numTickets) {
         return seatSelectionService.selectSeats(selectedBus, numTickets);
     }
 
-
-
     private Passenger[] processPassengerDetails(int numTickets) {
         return passengerInputService.collectPassengerDetails(numTickets);
     }
-
-
-    // --- Seat Selection and Booking Method (Split into helpers) ---
 
     public void selectSeats(Bus selectedBus, Date storedDate)  {
         if (currentUser == null) {
@@ -119,7 +104,6 @@ public class BookingService implements CustomerSession {
         selectedBus.showDetails();
         System.out.println("Enter number of tickets you want to book");
 
-        // Input validation for number of tickets
         if (!sc.hasNextInt()) {
             System.out.println(" Invalid input for ticket count. Aborting selection.");
             sc.next();
@@ -133,18 +117,15 @@ public class BookingService implements CustomerSession {
         }
         sc.nextLine(); // Consume newline
 
-        // 1. Process Seat Selection
         Seat[] selectedSeats = processSeatSelection(selectedBus, numTickets);
         if (selectedSeats == null) {
             System.out.println("Seat selection failed. Aborting booking.");
             return;
         }
 
-        // 2. Process Passenger Details
         Passenger[] passengers = processPassengerDetails(numTickets);
         if (passengers == null) {
             System.out.println("Passenger details entry failed. Aborting booking.");
-            // Important: Unbook the seats that were provisionally booked
             for (Seat seat : selectedSeats) {
                 if (seat != null) {
                     selectedBus.getSeats()[seat.getSeatNumber() - 1].setBooked(false);
@@ -153,10 +134,8 @@ public class BookingService implements CustomerSession {
             return;
         }
 
-        // 3. Calculate Fare
         double totalFare = selectedBus.calculateFare(numTickets);
 
-        // 4. Create Final Travel Date
         Date finalTravelDate = createFinalTravelDate(selectedBus, storedDate);
         System.out.println("Are you sure you want to book this ticket?y/n");
         Character choice = sc.next().charAt(0);
@@ -168,7 +147,6 @@ public class BookingService implements CustomerSession {
             return;
         }
 
-        // 5. Create Ticket
         Ticket resultTicket = new TicketBuilder()
                 .ticketId((double)((int)(Math.random() * 90000) + 10000))
                 .userId(currentUser.getUserId())
@@ -182,7 +160,6 @@ public class BookingService implements CustomerSession {
                 .travelDate(finalTravelDate)
                 .build();
 
-        // 6. Handle Ticket Display/Download
         resultTicket.showTicket();
 
         if (resultTicket.getStatus() == BookingStatus.Confirmed) {
@@ -191,16 +168,13 @@ public class BookingService implements CustomerSession {
 
         handleTicketDownload(resultTicket);
 
-        // 7. Finalize Booking
         if (resultTicket.getStatus() == BookingStatus.Confirmed) {
-            // The original logic prints details if confirmed, which is retained.
             for (int j = 0; j < numTickets; j++) {
                 System.out.println("Seat No: " + resultTicket.getBus().getSeats()[selectedSeats[j].getSeatNumber()-1].getSeatNumber() +
                         ", Booked: " + resultTicket.getBus().getSeats()[selectedSeats[j].getSeatNumber()-1].isBooked());
             }
         }
 
-        // Update bus seat count and user's ticket list
         selectedBus.reserveSeats(numTickets);
         currentUser.addTicket(resultTicket);
 
@@ -221,21 +195,14 @@ public class BookingService implements CustomerSession {
         }
     }
 
-    // --- Date/Time Utility Methods ---
-
     public Date createFinalTravelDate(Bus selectedBus, Date storedDate) {
-        // 1. Calculate the time offset from midnight in milliseconds
         long timeOffsetMillis = (selectedBus.getDepartureTimeHour() * MILLIS_PER_HOUR) +
                 (selectedBus.getDepartureTimeMin() * MILLIS_PER_MINUTE);
 
-        // 2. Get the base date's milliseconds (which should be midnight)
-        // Note: Assumes storedDate is already normalized to midnight (00:00:00) by the Date parser.
         long baseDateMillis = storedDate.getTime();
 
-        // 3. Combine the base date and the time offset
         long finalTravelTimeMillis = baseDateMillis + timeOffsetMillis;
 
-        // 4. Create the new Date object
         return new Date(finalTravelTimeMillis);
     }
 
@@ -244,18 +211,13 @@ public class BookingService implements CustomerSession {
         return bookingTimeValidator.canBookTicket(finalTravelDate);
     }
 
-
     public boolean ticketCancelable(Date travelDate) {
         return bookingTimeValidator.ticketCancelable(travelDate);
     }
 
-    // --- Menu Methods (Main logic separated into helpers) ---
-
-
-
     private Date promptAndParseDate() {
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-        formatter.setLenient(false); // Enforce strict format checking
+        formatter.setLenient(false);
 
         String dateString = null;
         Date storedDate = null;
@@ -296,7 +258,7 @@ public class BookingService implements CustomerSession {
         while (true) {
             System.out.println("-----------------------------------------");
             System.out.println("Select the option of the bus you want to book (enter number 1 to "
-                    + searchedBuses.size() + "): "); // Changed prompt to start from 1
+                    + searchedBuses.size() + "): ");
 
             if (!sc.hasNextInt()) {
                 System.out.println("Invalid input. Please enter a number.");
@@ -306,7 +268,7 @@ public class BookingService implements CustomerSession {
             int choice = sc.nextInt();
             sc.nextLine(); // Consume newline
 
-            // The menu shows a 1-based number, the list is 0-based.
+            // menu starts at 1, list at 0
             int busIndex = choice - 1;
 
             if (busIndex >= 0 && busIndex < searchedBuses.size()) {
@@ -343,8 +305,6 @@ public class BookingService implements CustomerSession {
         double cancelTicketId = sc.nextDouble();
         sc.nextLine(); // Consume newline
 
-        // The original code was iterating and showing tickets again, simplified here.
-
         System.out.println("Are you sure you want to cancel this ticket (Y/N)?");
         String confirmationOfCancelTicket = sc.nextLine().toLowerCase().trim();
 
@@ -355,7 +315,6 @@ public class BookingService implements CustomerSession {
 
         boolean ticketFoundAndCanceled = false;
 
-        // Find and process cancellation
         for (int i = 0; i < currentUser.getTickets().length; i++) {
             Ticket t = currentUser.getTickets()[i];
 
@@ -382,7 +341,7 @@ public class BookingService implements CustomerSession {
                     break;
                 } else {
                     System.out.println("Your Ticket Cannot Be Canceled: Not within the cancellation window.");
-                    ticketFoundAndCanceled = true; // Still found the ticket
+                    ticketFoundAndCanceled = true;
                     break;
                 }
             }
@@ -392,9 +351,6 @@ public class BookingService implements CustomerSession {
             System.out.println("Error: Ticket with ID " + cancelTicketId + " not found or is already canceled.");
         }
     }
-
-
-    // --- Main Menu Method ---
 
     public void showMenu() {
         System.out.println("\n--- User Logged In ---");
@@ -437,7 +393,6 @@ public class BookingService implements CustomerSession {
                 )
                 .run();
     }
-
 
     public void addObserver(BookingObserver observer) {
         observers.add(observer);

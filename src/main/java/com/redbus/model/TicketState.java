@@ -1,9 +1,6 @@
 package com.redbus.model;
 
-/**
- * State pattern: one object per booking status.
- * Each state knows which transitions are allowed.
- */
+// State pattern: one object per status, each one knows its allowed transitions
 interface TicketState {
     BookingStatus status();
     TicketState confirm();
