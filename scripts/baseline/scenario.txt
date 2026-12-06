@@ -1,0 +1,138 @@
+# Scenario replayed by CharacterizationTest. One line = one line typed by the user.
+# Lines starting with # are ignored.
+# ---------- main menu: admin login ----------
+1
+admin
+admin
+# view all buses (only the seed bus)
+2
+# add a bus (first date is wrong on purpose)
+1
+KA01
+Ravi Kumar
+B
+Pune
+Goa
+2030-12-31
+31/12/2030
+22
+15
+6
+450
+# list is full now (max 2 buses)
+1
+2
+# update KA01
+4
+KA01
+y
+Ravi K
+Pune
+Goa
+31/12/2030
+21
+45
+460
+# update unknown bus
+4
+ZZ9
+# delete KA01 but say no, then really delete it
+5
+KA01
+n
+5
+KA01
+y
+# add another bus, express type
+1
+KA02
+Sanjay
+C
+Pune
+Goa
+31/12/2030
+21
+45
+8
+460
+2
+3
+6
+# ---------- wrong admin password ----------
+1
+admin
+nope
+# ---------- user side ----------
+2
+# register
+2
+amine
+pass123
+U100
+amine@mail.com
+0612345678
+# registration limit reached
+2
+# wrong password
+1
+amine
+wrong
+# good login
+1
+amine
+pass123
+# search and book two seats
+1
+pune
+goa
+31/12/2030
+1
+2
+1
+3
+21
+Amine
+m
+20
+Housam
+M
+y
+1
+amine@upi
+n
+# book one more seat
+1
+Pune
+Goa
+31/12/2030
+1
+1
+2
+19
+Sara
+F
+y
+1
+sara@upi
+n
+# view bookings
+2
+# cancel the last ticket
+3
+{LAST_TICKET_ID}
+y
+2
+4
+# leave user auth menu
+3
+# ---------- admin checks bookings ----------
+1
+admin
+admin
+3
+2
+6
+# ---------- invalid inputs on main menu ----------
+9
+x
+3

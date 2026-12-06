@@ -1,0 +1,79 @@
+classDiagram
+    direction TB
+    class ConsoleMenu {
+        <<Invoker>>
+        +option(int, String, MenuCommand)
+        +exitOption(int, String, MenuCommand)
+        +run()
+    }
+    class MenuCommand {
+        <<interface, Command>>
+        +execute()
+    }
+    class AdminConsole {
+        +start() login + menu
+    }
+    class UserAuthConsole {
+        +run()
+    }
+    class AddBusScreen {
+        <<ConcreteCommand>>
+    }
+    class BusListScreen {
+        <<ConcreteCommand>>
+    }
+    class BookingListScreen {
+        <<ConcreteCommand>>
+    }
+    class BusChangeScreen {
+        <<abstract, AbstractClass>>
+        +execute() final
+        #verb()*
+        #apply(Bus)*
+    }
+    class UpdateBusScreen {
+        <<ConcreteCommand, ConcreteClass>>
+    }
+    class DeleteBusScreen {
+        <<ConcreteCommand, ConcreteClass>>
+    }
+    class DateInput {
+        +read() Date
+    }
+    class BusPrinter {
+        <<abstract, AbstractClass>>
+        +format(Bus) final
+        +print(Bus) final
+        #header(Bus)*
+        #seats(Bus)*
+        #footer(Bus)*
+    }
+    class AdminBusPrinter {
+        <<ConcreteClass>>
+    }
+    class ShortBusPrinter {
+        <<ConcreteClass>>
+    }
+    class AdminService {
+        <<interface, Receiver>>
+    }
+    AdminConsole --> ConsoleMenu
+    UserAuthConsole --> ConsoleMenu
+    ConsoleMenu o-- MenuCommand : Command
+    MenuCommand <|.. AddBusScreen
+    MenuCommand <|.. BusListScreen
+    MenuCommand <|.. BookingListScreen
+    MenuCommand <|.. BusChangeScreen
+    BusChangeScreen <|-- UpdateBusScreen : Template Method
+    BusChangeScreen <|-- DeleteBusScreen : Template Method
+    BusChangeScreen --> BusListScreen
+    AddBusScreen --> DateInput
+    UpdateBusScreen --> DateInput
+    BusListScreen --> AdminBusPrinter
+    BusChangeScreen --> ShortBusPrinter
+    BusPrinter <|-- AdminBusPrinter : Template Method
+    BusPrinter <|-- ShortBusPrinter : Template Method
+    AddBusScreen --> AdminService
+    BusListScreen --> AdminService
+    BookingListScreen --> AdminService
+    BusChangeScreen --> AdminService

@@ -1,2 +1,7 @@
 *.class
-
+target/
+out/
+scripts/baseline/actual-output.txt
+.idea/
+*.iml
+.vscode/

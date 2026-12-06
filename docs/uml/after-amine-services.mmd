@@ -1,0 +1,109 @@
+classDiagram
+    direction TB
+    class RedBusApp {
+        +main() creates and connects everything
+    }
+    class AdminService {
+        <<interface, Subject>>
+        +listBuses()
+        +addBus(Bus)
+        +updateBus(Bus, BusSchedule)
+        +deleteBus(Bus)
+        +listBookings()
+    }
+    class FleetAdminService {
+        <<RealSubject>>
+    }
+    class SecuredAdminService {
+        <<Proxy>>
+        -AdminService target
+        -AdminSession session
+        -checkAccess()
+    }
+    class AdminSession {
+        +login(user, pass) boolean
+        +logout()
+        +isLoggedIn() boolean
+    }
+    class AuthService {
+        <<Client>>
+        +register(...) User
+        +login(user, pass) Optional~User~
+        +logout()
+        +currentUser() Optional~User~
+    }
+    class RegistrationCheck {
+        <<abstract, Handler>>
+        -RegistrationCheck next
+        +then(RegistrationCheck) RegistrationCheck
+        +check(RegistrationForm)
+        #validate(RegistrationForm)*
+    }
+    class NotEmptyCheck {
+        <<ConcreteHandler>>
+    }
+    class EmailCheck {
+        <<ConcreteHandler>>
+    }
+    class PhoneCheck {
+        <<ConcreteHandler>>
+    }
+    class CustomerSession {
+        <<interface>>
+        +openSession(User)
+    }
+    class BookingService {
+        Housam's part
+    }
+    class BusRepository {
+        <<interface>>
+        +add(Bus)
+        +remove(Bus)
+        +findById(String)
+        +findAll()
+        +findByRoute(src, dst, date)
+    }
+    class UserRepository {
+        <<interface>>
+        +add(User)
+        +findByCredentials(user, pass)
+        +findAll()
+    }
+    class InMemoryBusRepository
+    class InMemoryUserRepository
+    class PaymentMethod {
+        <<interface, Target>>
+        +name() String
+        +pay(double) boolean
+    }
+    class UpiPayment {
+        <<Adapter>>
+        +pay(double) boolean
+    }
+    class UpiGatewaySimulator {
+        <<Adaptee>>
+        +put()
+        +get()
+        +isPaid() boolean
+    }
+    RedBusApp ..> SecuredAdminService : creates
+    RedBusApp ..> AuthService : creates
+    AdminService <|.. FleetAdminService
+    AdminService <|.. SecuredAdminService
+    SecuredAdminService --> FleetAdminService : Proxy
+    SecuredAdminService --> AdminSession
+    FleetAdminService --> BusRepository
+    FleetAdminService --> UserRepository
+    AuthService --> UserRepository
+    AuthService --> RegistrationCheck : chain
+    RegistrationCheck --> RegistrationCheck : next
+    RegistrationCheck <|-- NotEmptyCheck
+    RegistrationCheck <|-- EmailCheck
+    RegistrationCheck <|-- PhoneCheck
+    CustomerSession <|.. BookingService
+    BookingService --> BusRepository
+    BookingService ..> PaymentMethod
+    BusRepository <|.. InMemoryBusRepository
+    UserRepository <|.. InMemoryUserRepository
+    PaymentMethod <|.. UpiPayment
+    UpiPayment --> UpiGatewaySimulator : adapts

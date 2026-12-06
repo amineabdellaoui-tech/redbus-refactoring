@@ -1,0 +1,61 @@
+classDiagram
+    direction TB
+    class BookingService {
+        <<God class, 712 lines>>
+        +static String userName, password
+        +static String source, destination
+        +static long phoneNum
+        +static Scanner sc
+        Bus[] searchedBus size 2
+        +userLogin()
+        +userRegister()
+        +searchBus()
+        +selectSeats() about 110 lines
+        +canBookTicket() prints
+        +ticketCancelable() prints
+        +showMenu() switch
+    }
+    class Ticket {
+        -double ticketId
+        +Date travelDate public
+        -BookingStatus status
+        +Ticket(10 parameters)
+        +showTicket() prints and sets Confirmed
+        +downloadTicket() writes file, sets Confirmed
+        +getSummary() prints
+        +getPassengers() returns internal array
+    }
+    class Passenger {
+        #String name
+        #int age
+        #String gender
+        +setName()
+        +setAge()
+        +setGender()
+    }
+    class BookingStatus {
+        <<enum, no behavior>>
+        Pending
+        Confirmed
+        Cancelled never used
+    }
+    class AcBus
+    class AcSleeper
+    class ExpressBus
+    class NormalBus
+    class UpiPay {
+        <<threads>>
+    }
+    class Date {
+        <<new Date inline>>
+    }
+    BookingService ..> AcBus : instanceof + cast
+    BookingService ..> AcSleeper : instanceof + cast
+    BookingService ..> ExpressBus : instanceof + cast
+    BookingService ..> NormalBus : else + cast
+    BookingService ..> UpiPay : new UpiPay + 2 threads
+    BookingService ..> Date : 2h and 4h rules, untestable
+    BookingService ..> Ticket : constructor with 10 arguments
+    BookingService ..> Passenger : validates gender String
+    Ticket --> BookingStatus
+    Ticket --> Passenger

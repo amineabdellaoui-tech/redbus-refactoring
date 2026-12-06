@@ -1,0 +1,46 @@
+classDiagram
+    direction LR
+    class Ticket {
+        <<Context>>
+        -TicketState state
+        +confirm()
+        +cancel()
+        +getStatus() BookingStatus
+    }
+    class TicketState {
+        <<State>>
+        +status() BookingStatus
+        +confirm() TicketState
+        +cancel() TicketState
+    }
+    class PendingState {
+        <<ConcreteState>>
+        +confirm() ConfirmedState
+        +cancel() CancelledState
+    }
+    class ConfirmedState {
+        <<ConcreteState>>
+        +confirm() this
+        +cancel() CancelledState
+    }
+    class CancelledState {
+        <<ConcreteState>>
+        +confirm() throws IllegalStateException
+        +cancel() throws IllegalStateException
+    }
+    class BookingStatus {
+        <<enumeration>>
+        Pending
+        Confirmed
+        Cancelled
+    }
+    class BookingService {
+        <<Client>>
+    }
+    Ticket o--> TicketState : state
+    TicketState <|.. PendingState
+    TicketState <|.. ConfirmedState
+    TicketState <|.. CancelledState
+    TicketState ..> BookingStatus : status()
+    BookingService ..> Ticket : confirm() via showTicket()
+    note for Ticket "Request: state = state.confirm() or state.cancel(). The state returns the next state object."
