@@ -1,0 +1,33 @@
+sequenceDiagram
+    actor User
+    participant Menu as ConsoleMenu
+    participant BS as BookingService
+    participant TV as BookingTimeValidator
+    participant SS as SeatSelectionService
+    participant PI as PassengerInputService
+    participant Bus
+    participant PS as PaymentService
+    participant TB as TicketBuilder
+    participant T as Ticket
+    participant Obs as BookingObserver
+    participant CU as currentUser
+
+    User->>Menu: option 1 (Search and Book)
+    Menu->>BS: MenuCommand.execute()
+    BS->>TV: canBookTicket(finalTravelDate)
+    TV-->>BS: true (more than 2 h)
+    BS->>SS: selectSeats(bus, n)
+    SS-->>BS: Seat[]
+    BS->>PI: collectPassengerDetails(n)
+    PI-->>BS: Passenger[]
+    BS->>Bus: calculateFare(n)
+    Bus-->>BS: totalFare (via FarePolicy)
+    User->>BS: confirm y
+    BS->>PS: processPayment(totalFare)
+    BS->>TB: build()
+    TB-->>BS: Ticket (Pending)
+    BS->>T: showTicket() (confirm and print)
+    BS->>Obs: onBookingConfirmed(ticket)
+    BS->>T: downloadTicket() if user answers Y
+    BS->>Bus: reserveSeats(n)
+    BS->>CU: addTicket(ticket)

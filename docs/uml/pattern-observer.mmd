@@ -1,0 +1,26 @@
+classDiagram
+    direction LR
+    class BookingService {
+        <<Subject>>
+        -List~BookingObserver~ observers
+        +addObserver(BookingObserver)
+        +removeObserver(BookingObserver)
+        -notifyBookingConfirmed(Ticket)
+    }
+    class BookingObserver {
+        <<Observer, FunctionalInterface>>
+        +onBookingConfirmed(Ticket)
+    }
+    class TestObserver {
+        <<ConcreteObserver, lambda in BookingServiceTest>>
+        +onBookingConfirmed(Ticket)
+    }
+    class Ticket {
+        <<subject state passed to observers>>
+    }
+    BookingService o--> "0..*" BookingObserver : observers
+    BookingObserver <|.. TestObserver
+    BookingService ..> Ticket : notifies with
+    BookingObserver ..> Ticket : receives
+    note for BookingService "notify is called only when ticket status is Confirmed"
+    note for TestObserver "No ConcreteObserver is registered in the application yet"

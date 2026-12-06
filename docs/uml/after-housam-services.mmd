@@ -1,0 +1,97 @@
+classDiagram
+    direction TB
+    class CustomerSession {
+        <<interface>>
+        +openSession(User)
+    }
+    class BookingFacade {
+        <<Facade, composition root>>
+        -BookingService bookingService
+        +openSession(User)
+    }
+    class BookingService {
+        <<Subject, Receiver, Director>>
+        -User currentUser
+        -List~Bus~ searchedBuses
+        -List~BookingObserver~ observers
+        +openSession(User)
+        +searchBus(src, dst, Date)
+        +selectSeats(Bus, Date)
+        +canBookTicket(Bus, Date) boolean
+        +ticketCancelable(Date) boolean
+        +addObserver(BookingObserver)
+        +removeObserver(BookingObserver)
+        +showMenu()
+    }
+    class BusSearchService {
+        +searchBuses(src, dst, Date) List~Bus~
+    }
+    class SeatSelectionService {
+        +selectSeats(Bus, int) Seat[]
+    }
+    class PassengerInputService {
+        +collectPassengerDetails(int) Passenger[]
+    }
+    class InputValidator {
+        <<utility>>
+        +validateNotEmpty(String, String)$ boolean
+    }
+    class PaymentService {
+        +processPayment(double)
+    }
+    class BookingTimeValidator {
+        -Clock clock
+        +canBookTicket(Date) boolean
+        +ticketCancelable(Date) boolean
+    }
+    class Clock {
+        <<java.time, abstraction>>
+        +instant()
+    }
+    class BookingObserver {
+        <<Observer>>
+        +onBookingConfirmed(Ticket)
+    }
+    class PaymentMethod {
+        <<interface, Amine>>
+        +pay(double) boolean
+    }
+    class UpiPayment {
+        <<Amine, Adapter>>
+    }
+    class BusRepository {
+        <<interface, Amine>>
+        +findAll()
+    }
+    class ConsoleMenu {
+        <<Invoker>>
+        +option(int, String, MenuCommand)
+        +exitOption(int, String, MenuCommand)
+        +run()
+    }
+    class MenuCommand {
+        <<Command>>
+        +execute()
+    }
+    CustomerSession <|.. BookingFacade
+    CustomerSession <|.. BookingService
+    BookingFacade --> BookingService : delegates
+    BookingFacade ..> BusSearchService : creates
+    BookingFacade ..> SeatSelectionService : creates
+    BookingFacade ..> PassengerInputService : creates
+    BookingFacade ..> PaymentService : creates
+    BookingFacade ..> BookingTimeValidator : creates
+    BookingService --> BusSearchService : injected
+    BookingService --> SeatSelectionService : injected
+    BookingService --> PassengerInputService : injected
+    BookingService --> PaymentService : injected
+    BookingService --> BookingTimeValidator : injected
+    BookingService --> "0..*" BookingObserver : notifies
+    BookingService ..> ConsoleMenu : builds user menu
+    ConsoleMenu --> "*" MenuCommand
+    BusSearchService --> BusRepository
+    BusSearchService ..> InputValidator
+    PassengerInputService ..> InputValidator
+    BookingTimeValidator --> Clock : DIP
+    PaymentService ..> PaymentMethod
+    PaymentService ..> UpiPayment : still creates it (switch)
