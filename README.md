@@ -52,23 +52,74 @@ scripts\check_baseline.bat          # Windows
 
 It replays `scripts/baseline/scenario.txt` line by line and compares the output with `scripts/baseline/expected-output.txt`, recorded on the original code. It must print `OK: output identical to baseline` after every refactoring step. It only needs the JDK.
 
+## How to use
+
+When the program starts it shows the main menu:
+
+```
+1. Admin Login      2. User Menu      3. Exit
+```
+
+**Admin** (login `admin` / `admin`):
+
+| Option | What it does |
+|---|---|
+| 1. Add New Bus Route | asks number, driver, type (A = AC, B = AC Sleeper, C = Express, D = Normal), route, date, time, seats, km |
+| 2. View All Buses | lists every bus with its free seats |
+| 3. View All Bookings | lists the tickets of each user |
+| 4. Update Bus | changes the driver, route, date and time of a bus (booked seats are kept) |
+| 5. delete Bus | removes a bus |
+| 6. Logout | back to the main menu |
+
+**User** (`2. User Menu`): log in with `a` / `a` or register a new account (email and 10-digit phone are checked). Then:
+
+| Option | What it does |
+|---|---|
+| 1. Search & Book a Bus | source and destination (sample bus: `a` to `b`, today 10:30), date, number of tickets, seats, passengers, UPI payment; the ticket can be saved to `Ticket_RedBus.txt` |
+| 2. View My Booking Details | shows your tickets |
+| 3. Cancel Booking | cancels a ticket (only more than 4 hours before departure) |
+| 4. Logout | back to the main menu |
+
+A booking is only possible more than 2 hours before departure. The system keeps at most 2 buses and 2 users, like the original program.
+
+## Design patterns used
+
+| Pattern | Classes | Part |
+|---|---|---|
+| Strategy | `FarePolicy`, `PerKmFare` | A |
+| Builder | `BusBuilder`, `TicketBuilder` | A, B |
+| Factory Method | `BusType.create()` | A |
+| Proxy | `SecuredAdminService` | A |
+| Chain of Responsibility | `RegistrationCheck` and its checks | A |
+| Adapter | `UpiPayment` over `UpiGatewaySimulator` | A |
+| Command | `ConsoleMenu`, `MenuCommand`, admin screens | A, B |
+| Template Method | `BusPrinter`, `BusChangeScreen` | A |
+| State | `TicketState`, `PendingState`, `ConfirmedState`, `CancelledState` | B |
+| Facade | `BookingFacade` | B |
+| Observer | `BookingObserver` | B |
+
+The full list of problems and fixes is in [`docs/DIAGNOSTIC.md`](docs/DIAGNOSTIC.md).
+
 ## Project structure
 
 ```
 src/main/java/com/redbus/
   app/          RedBusApp (entry point, creates and connects the objects)
-  model/        Bus and subclasses, BusType, BusBuilder, Seat, User, Ticket, ...
+  model/        Bus and subclasses, BusType, BusBuilder, Seat, User, Passenger, Gender,
+                Ticket, TicketBuilder, TicketState and its states, TicketPrinter, TicketExporter
   pricing/      FarePolicy, PerKmFare
   repository/   BusRepository, UserRepository and in-memory versions
-  service/      AuthService (+ registration checks), AdminService (+ proxy), BookingService, ...
+  service/      AuthService (+ registration checks), AdminService (+ proxy),
+                BookingFacade, BookingService, BusSearchService, SeatSelectionService,
+                PassengerInputService, PaymentService, BookingTimeValidator, BookingObserver
   payment/      PaymentMethod, UpiPayment (adapter), UpiGatewaySimulator
   ui/           ConsoleMenu, AdminConsole and its screens, UserAuthConsole, BusPrinter, DateInput
   exception/    BusException, ValidationException, AccessDeniedException
-src/test/java/  JUnit tests
+src/test/java/  98 JUnit 5 tests
 scripts/        characterization test
 docs/           diagnostic, UML
 ```
 
 ## Status
 
-Part A is refactored, part B is in progress. CI runs on GitHub Actions.
+Both parts are refactored and merged. 98 JUnit tests pass, the characterization test prints `OK`, and CI runs on GitHub Actions for every push and pull request. Some known limits (bugs of the original code kept on purpose, work left) are listed in `docs/DIAGNOSTIC.md`.
