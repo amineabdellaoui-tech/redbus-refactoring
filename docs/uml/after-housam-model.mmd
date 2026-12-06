@@ -1,0 +1,99 @@
+classDiagram
+    direction TB
+    class Ticket {
+        <<Context, Product>>
+        -double ticketId
+        -Seat[] seats
+        -Passenger[] passengers
+        -Date travelDate
+        -TicketState state
+        +confirm()
+        +cancel()
+        +getStatus() BookingStatus
+        +getSeats() Seat[] copy
+        +getPassengers() Passenger[] copy
+        +getTravelDate() Date copy
+        +showTicket()
+        +downloadTicket()
+        +getSummary()
+    }
+    class TicketState {
+        <<State, package-private>>
+        +status() BookingStatus
+        +confirm() TicketState
+        +cancel() TicketState
+        +of(BookingStatus)$ TicketState
+    }
+    class PendingState {
+        <<ConcreteState>>
+    }
+    class ConfirmedState {
+        <<ConcreteState>>
+    }
+    class CancelledState {
+        <<ConcreteState>>
+        confirm and cancel throw IllegalStateException
+    }
+    class BookingStatus {
+        <<enum, printed text kept>>
+        Pending
+        Confirmed
+        Cancelled
+    }
+    class TicketBuilder {
+        <<Builder>>
+        +ticketId(double) TicketBuilder
+        +userId(String) TicketBuilder
+        +busNo(String) TicketBuilder
+        +seats(Seat[]) TicketBuilder
+        +passengers(Passenger[]) TicketBuilder
+        +totalFare(double) TicketBuilder
+        +bookingDate(Date) TicketBuilder
+        +bus(Bus) TicketBuilder
+        +status(BookingStatus) TicketBuilder
+        +travelDate(Date) TicketBuilder
+        +build() Ticket
+    }
+    class TicketPrinter {
+        <<SRP, console output>>
+        -PrintStream out
+        +print(Ticket, BookingStatus)
+        +printSummary(Ticket)
+    }
+    class TicketExporter {
+        <<SRP, file output>>
+        +export(Ticket, String) IOException
+    }
+    class TicketFormat {
+        <<shared format, DRY>>
+        passengerLine(Passenger)$ String
+        seatLine(Seat)$ String
+    }
+    class Passenger {
+        <<immutable>>
+        -final int age
+        -final String name
+        -final Gender gender
+        +Passenger(int, String, Gender)
+    }
+    class Gender {
+        <<enumeration>>
+        M
+        F
+        O
+    }
+    Ticket --> TicketState : current state
+    TicketState <|.. PendingState
+    TicketState <|.. ConfirmedState
+    TicketState <|.. CancelledState
+    TicketState ..> BookingStatus : status()
+    PendingState ..> ConfirmedState : confirm
+    PendingState ..> CancelledState : cancel
+    ConfirmedState ..> CancelledState : cancel
+    TicketBuilder ..> Ticket : build()
+    Ticket ..> TicketPrinter : delegates display
+    Ticket ..> TicketExporter : delegates export
+    TicketPrinter ..> TicketFormat
+    TicketExporter ..> TicketFormat
+    Ticket o-- "1..*" Passenger
+    Passenger --> Gender
