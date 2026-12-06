@@ -6,7 +6,7 @@
 - **Housam El Gouina**: Part B
 - **Amine Abdellaoui**: Part A
 
-**Code analysed:** The original code on `main` (tag `legacy`). All line numbers below refer to the original code.
+**Code analysed:** The original code, commit `488253c`. All line numbers below refer to the original code.
 
 ## How to read this document
 
@@ -23,7 +23,7 @@ Each problem is given with its file, its original line numbers, the course notio
 
 ## Part A: Bus fleet, administration, user accounts, payment (Amine)
 
-Line numbers refer to the original code (tag `legacy`, commit `488253c`).
+Line numbers refer to the original code (commit `488253c`).
 
 ### A.1 SOLID violations
 
@@ -86,7 +86,7 @@ During the refactoring the behaviour had to stay the same, so these bugs were fi
 
 **Files analysed:** `BookingService.java` (712 lines), `Ticket.java` (170 lines), `Passenger.java` (34 lines), `BookingStatus.java` (3 lines).
 
-**Line numbers refer to the original code on `main` (tag `legacy`).**
+**Line numbers refer to the original code (commit `488253c`).**
 
 ### 1. Summary
 
